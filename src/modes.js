@@ -67,7 +67,7 @@ export class ChallengeSession {
     if(!practice){
       // Reuse expedition reward amounts and settlement against a private wallet.
       // Only the challenge balance is copied back after an actual settlement.
-      this.ledger=new Expedition({weapon,difficulty:'normal',profile:{...defaultProfile(),glaivePoints:this.profile.challengeGlaivePoints}});
+      this.ledger=new Expedition({weapon,difficulty,profile:{...defaultProfile(),glaivePoints:this.profile.challengeGlaivePoints}});
     }
     this.build=build;this.practiceOptions=normalizePracticeOptions(practice?practiceOptions:null);this._revivesUsed=0;this.battles=[];this.loadBattle();
   }
@@ -201,7 +201,7 @@ export class ChallengeSession {
     const next=normalizePracticeOptions(options);if(next.reviveCount!==this.practiceOptions.reviveCount)this._revivesUsed=0;
     this.practiceOptions=next;this.game.setPracticeOptions(next);return true;
   }
-  report(){return {version:'0.33',mode:this.mode,room:this.id,build:this.build,result:this.result&&{...this.result},failed:this.failed,revives:{remaining:Number.isFinite(this.remainingRevives)?this.remainingRevives:'unlimited',total:Number.isFinite(this.totalRevives)?this.totalRevives:'unlimited',used:this.revivesUsed},...(this.ledger?{ledger:this.ledger.report()}:{}),battles:structuredClone(this.battles),...(!this.result?{current:this.game.report()}:{} )};}
+  report(){return {version:'0.33',mode:this.mode,difficulty:this.difficulty,room:this.id,build:this.build,result:this.result&&{...this.result},failed:this.failed,revives:{remaining:Number.isFinite(this.remainingRevives)?this.remainingRevives:'unlimited',total:Number.isFinite(this.totalRevives)?this.totalRevives:'unlimited',used:this.revivesUsed},...(this.ledger?{ledger:this.ledger.report()}:{}),battles:structuredClone(this.battles),...(!this.result?{current:this.game.report()}:{} )};}
 }
 
 // Reuse the established route state machine, overriding every economy and

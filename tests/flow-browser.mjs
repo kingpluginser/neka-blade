@@ -43,7 +43,7 @@ async function camp(){
 }
 let failure=null;
 try{
-  await check('远征难度框44像素且关卡移除难度并隔离高难残留',async()=>{
+  await check('关卡可选择高难，死亡清空未结算奖励且跨房设置保留难度',async()=>{
     await fresh();await page.locator('#start').click();
     for(const viewport of [{width:1440,height:1000},{width:1280,height:720},{width:1024,height:768}]){
       await page.setViewportSize(viewport);
@@ -52,9 +52,21 @@ try{
       assert.ok(css.height-css.padding>=css.font+4,JSON.stringify(css));
     }
     await page.locator('#difficulty').selectOption('hard');await page.screenshot({path:'evidence/033-refined-difficulty.png'});
-    await page.locator('#setup-cancel').click();await page.locator('#nav-challenge').click();await page.locator('[data-floor="1"][data-room="1"]').click();
-    assert.equal(await page.locator('#difficulty').isVisible(),false);assert.equal(await page.locator('#difficulty').isDisabled(),true);
-    await setup();assert.equal(await page.evaluate(()=>window.__neka.session.difficulty),'normal');await camp();
+    await page.locator('#setup-cancel').click();await fresh(saved({floorBuilds:{}}));await page.locator('#nav-challenge').click();await page.locator('[data-floor="1"][data-room="1"]').click();
+    assert.equal(await page.locator('#difficulty').isVisible(),true);assert.equal(await page.locator('#difficulty').isDisabled(),false);
+    await page.locator('#difficulty').selectOption('hard');assert.match(await page.locator('#departure-risk').textContent(),/高难.*每次死亡.*清空/);
+    await setup();assert.equal(await page.evaluate(()=>window.__neka.session.difficulty),'hard');assert.equal(await page.evaluate(()=>window.__neka.session.ledger.difficulty),'hard');
+    for(let room=1;room<=3;room++){await clearRoom();await exitPortal();}
+    await page.locator('#node-dialog').waitFor({state:'visible'});assert.equal(await page.evaluate(()=>window.__neka.session.ledger.pendingTotal),100);
+    await page.locator('#continue-run').click();assert.equal(await page.locator('#difficulty').isVisible(),false);assert.equal(await page.locator('#difficulty').isDisabled(),true);assert.equal(await page.locator('#difficulty').inputValue(),'hard');
+    await setup();assert.equal(await page.evaluate(()=>window.__neka.session.difficulty),'hard');
+    await fail();assert.equal(await page.evaluate(()=>window.__neka.session.ledger.pendingTotal),0);assert.equal(await page.evaluate(()=>window.__neka.session.ledger.deaths.at(-1).lost),100);
+    assert.match(await page.locator('#retry-detail').textContent(),/关卡高难：本次死亡已清空/);
+    assert.equal(await page.evaluate(()=>window.__neka.profile.glaivePoints),100);assert.equal(await page.evaluate(()=>window.__neka.profile.challengeGlaivePoints),100);
+    await page.locator('#retry-revive').click();assert.equal(await page.evaluate(()=>window.__neka.session.remainingRevives),1);assert.equal(await page.evaluate(()=>window.__neka.session.ledger.pendingTotal),0);
+    await fail();assert.equal(await page.evaluate(()=>window.__neka.session.remainingRevives),1);await page.locator('#retry-revive').click();assert.equal(await page.evaluate(()=>window.__neka.session.remainingRevives),0);
+    await page.evaluate(()=>{const t=window.__neka;t.game.damage('flow-hard-final-death','流程高难结算',8,true);t.advance(12);});await page.locator('#result-dialog').waitFor({state:'visible'});assert.match(await page.locator('#result-summary').textContent(),/关卡高难/);assert.match(await page.locator('#result-rule').textContent(),/累计清空 100 点/);
+    assert.equal(await page.evaluate(()=>window.__neka.profile.glaivePoints),100);assert.equal(await page.evaluate(()=>window.__neka.profile.challengeGlaivePoints),100);await page.locator('#back-title').click();
     await page.locator('#nav-practice').click();await page.locator('#expedition-practice').click();assert.equal(await page.locator('#difficulty').isVisible(),true);await page.locator('#setup-cancel').click();
     await page.locator('#room-practice').click();await page.locator('[data-floor="3"][data-room="boss"]').click();assert.equal(await page.locator('#difficulty').isVisible(),false);await page.locator('#setup-cancel').click();
   });

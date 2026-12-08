@@ -253,11 +253,11 @@ fieldset legend { color:#d2e3c5; font-size:10px; }
 .practice-settings-link { display:block; width:100%; text-align:left; border:1px solid #a6c4ad; padding:13px 16px; margin:0 0 17px; background:#285760; color:#e2e6be; font-size:12px; }
 .practice-settings-link span { float:right; }
 .practice-settings-link:hover { background:#3b6b6c; }
-.vitals { width:310px; max-width:45%; }
+.vitals { width:310px; max-width:310px; }
 .vital-body { min-width:0; }
-.vital-title { display:grid; grid-template-columns:auto 1fr; gap:2px 8px; }
-.vital-title small { white-space:nowrap; }
-.vital-title>span { grid-column:1 / -1; justify-self:start; margin-left:0; white-space:nowrap; line-height:1.4; }
+.vital-title { display:flex; flex-wrap:nowrap; align-items:center; gap:6px; white-space:nowrap; line-height:14px; }
+.vital-title small { flex:0 0 auto; white-space:nowrap; font-size:9px; }
+.vital-title>span { flex:0 0 auto; margin-left:auto; white-space:nowrap; grid-column:auto; line-height:14px; font-size:9px; }
 #guard-pips { gap:2px; }
 #guard-pips.charged { border-color:#f2b1a0; box-shadow:0 0 0 1px #5d303d,0 0 6px #db5c5c66; }
 #guard-pips.charged>i { background:#df625f; box-shadow:inset 0 2px #ffc1a5,inset 0 -1px #a53f54; }

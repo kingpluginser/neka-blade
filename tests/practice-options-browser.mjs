@@ -370,7 +370,7 @@ try {
     }
   });
 
-  await check('护势格数随上限变化，1点保留半空双格，无限为完整单格红色充能且三种尺寸均不遮字', async () => {
+  await check('名称与护势保持同一行；护势随上限分格、无限满红，三种尺寸均不遮字或顶高', async () => {
     for (const viewport of [{ width: 1440, height: 900 }, { width: 1024, height: 768 }, { width: 800, height: 650 }]) {
       for (const count of [1, 2, 3, 20, 21]) {
         await fresh(); await page.setViewportSize(viewport); await showSetup('single-practice');
@@ -382,8 +382,8 @@ try {
             const r = document.querySelector(selector).getBoundingClientRect();
             return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
           };
-          return { vitals: rect('.vitals'), body: rect('.vital-body'), weapon: rect('.vital-title small'),
-            guard: rect('#guard-text'), focus: rect('.focus-line'), pips: document.querySelectorAll('#guard-pips > i').length,
+          return { vitals: rect('.vitals'), body: rect('.vital-body'), title: rect('.vital-title'), weapon: rect('.vital-title small'),
+            guard: rect('#guard-text'), focus: rect('.focus-line'), bar: rect('#guard-pips'), pips: document.querySelectorAll('#guard-pips > i').length,
             filled: document.querySelectorAll('#guard-pips > i:not(.lost)').length,
             charged: document.querySelector('#guard-pips').classList.contains('charged'),
             color: getComputedStyle(document.querySelector('#guard-pips > i')).backgroundColor };
@@ -399,6 +399,10 @@ try {
         }
         assert.equal(overlaps(layout.guard, layout.weapon), false, JSON.stringify({ viewport, count, layout }));
         assert.equal(overlaps(layout.guard, layout.focus), false, JSON.stringify({ viewport, count, layout }));
+        assert.ok(Math.abs((layout.guard.top + layout.guard.bottom) / 2 - (layout.weapon.top + layout.weapon.bottom) / 2) < 1, JSON.stringify({ viewport, count, layout }));
+        assert.ok(layout.title.height <= 20 && layout.body.height <= 50, JSON.stringify({ viewport, count, layout }));
+        assert.ok(layout.bar.top >= layout.title.bottom && layout.focus.top >= layout.bar.bottom, JSON.stringify({ viewport, count, layout }));
+        assert.ok(layout.body.top >= layout.vitals.top - .5 && layout.body.bottom <= layout.vitals.bottom + .5, JSON.stringify({ viewport, count, layout }));
         assert.ok(layout.guard.left >= layout.body.left - .5 && layout.guard.right <= layout.body.right + .5, JSON.stringify({ viewport, count, layout }));
         assert.ok(layout.guard.bottom <= layout.vitals.bottom + .5, JSON.stringify({ viewport, count, layout }));
         assert.match(await page.locator('#guard-text').textContent(), count === 21 ? /^消耗护势\s*123456\s*\/\s*无限$/ : new RegExp(`护势 ${count}\\s*\\/\\s*${count}$`));

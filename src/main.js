@@ -32,7 +32,7 @@ function renderHub(page=menuPage){document.getElementById('toast').classList.rem
   menuPage=page;for(const [id,key] of [['nav-home','home'],['nav-challenge','challenge'],['nav-practice','practice']])$(id).classList.toggle('active',page===key||(key==='practice'&&page==='room-practice'));
   const content=$('hub-content');
   if(page==='home'){
-    content.innerHTML=pageHeader('THE VERDANT RUINS','雾林之后，王庭之前。','选择你的出发方式，读懂每一次出手。')+`<div class="camp-grid"><section class="expedition-feature"><div class="feature-top"><span class="pill">六层遗迹 / 两场首领</span><span class="feature-coordinate">RUINS / 06</span></div><div class="feature-copy"><span class="eyebrow">RISK & RETURN</span><h3>一趟远征，一次抉择。</h3><p>三房清理后在整备点停留。带着收获归来，或向森林深处继续。</p><button class="primary" id="start">准备远征 <span>→</span></button></div></section><div class="camp-aside"><section class="collection-card"><span class="eyebrow">YOUR COLLECTION</span><h3>远征武器收藏</h3><b id="collection-title">巡行刀 ×1${profile.glaivePoints>=100?` · 坠星长刀 ×${Math.floor(profile.glaivePoints/100)}`:''}</b><p id="collection-progress">长刀收藏进度 ${amount(profile.glaivePoints)} / 100 点</p><div class="collection-track"><i style="width:${Math.min(100,profile.glaivePoints)}%"></i></div><small>${profile.glaivePoints>=100?'坠星长刀已解锁，可选择出征。':'第一层整备点获得100点，撤离后解锁。'}</small></section><button class="mode-card" id="challenge-start"><span>02 / CHALLENGE</span><h3>关卡模式 <b>↗</b></h3><p>逐房通关解锁，独立保存星级、构筑与武器收藏。</p><small>${totalStars(profile)} / 40 星 · 最远第 ${profile.challengeMaxFloor||1} 层</small></button><button class="mode-card" id="training-start"><span>03 / PRACTICE</span><h3>练习模式 <b>↗</b></h3><p>单房、选房与完整远征，全武器可用。</p><small>无收益 · 不存档</small></button></div></div><div class="hub-foot"><span>两点护势 · 每房恢复</span><span>正式难度保持不变</span><span>进度保存在本机浏览器</span></div>`;
+    content.innerHTML=pageHeader('THE VERDANT RUINS','雾林之后，王庭之前。','选择你的出发方式，读懂每一次出手。')+`<div class="camp-grid"><section class="expedition-feature"><div class="feature-top"><span class="pill">六层遗迹 / 两场首领</span><span class="feature-coordinate">RUINS / 06</span></div><div class="feature-copy"><span class="eyebrow">RISK & RETURN</span><h3>一趟远征，一次抉择。</h3><p>三房清理后在整备点停留。带着收获归来，或向森林深处继续。</p><button class="primary" id="start">准备远征 <span>→</span></button></div></section><div class="camp-aside"><section class="collection-card"><span class="eyebrow">YOUR COLLECTION</span><h3>远征武器收藏</h3><b id="collection-title">巡行刀 ×1${profile.glaivePoints>=100?` · 坠星长刀 ×${Math.floor(profile.glaivePoints/100)}`:''}</b><p id="collection-progress">长刀收藏进度 ${amount(profile.glaivePoints)} / 100 点</p><div class="collection-track"><i style="width:${Math.min(100,profile.glaivePoints)}%"></i></div><small>${profile.glaivePoints>=100?'坠星长刀已解锁，可选择出征。':'第一层整备点获得100点，撤离后解锁。'}</small></section><button class="mode-card" id="challenge-start"><span>02 / CHALLENGE</span><h3>关卡模式 <b>↗</b></h3><p>普通与高难可选；逐房解锁，独立保存星级、构筑与武器收藏。</p><small>${totalStars(profile)} / 40 星 · 最远第 ${profile.challengeMaxFloor||1} 层</small></button><button class="mode-card" id="training-start"><span>03 / PRACTICE</span><h3>练习模式 <b>↗</b></h3><p>单房、选房与完整远征，全武器可用。</p><small>无收益 · 不存档</small></button></div></div><div class="hub-foot"><span>两点护势 · 每房恢复</span><span>关卡难度可选</span><span>进度保存在本机浏览器</span></div>`;
     $('start').onclick=()=>showSetup({mode:'expedition'});$('challenge-start').onclick=()=>renderHub('challenge');$('training-start').onclick=()=>renderHub('practice');
   }else if(page==='practice'){
     content.innerHTML=pageHeader('PRACTICE / NO REWARDS','把下一次，练得更从容。','所有武器直接使用；训练不改变收藏、星级及两种正式模式的进度。')+`<div class="practice-intro"><span>∞</span><div><b>不限次数，不带出收获。</b><p>无约束与数值调节只在练习中出现，返回营地后全部清除。</p></div></div><button id="practice-selection-settings" class="practice-settings-link">无约束 · 先调节再出发 <span>→</span></button><div class="practice-cards"><button class="practice-card" id="single-practice"><span>01 / BASIC</span><div class="practice-mark">◇</div><h3>单房训练</h3><p>固定六敌与基础地形。<br>自由调节等级、强化和单类敌人。</p><small>基础动作 <b>→</b></small></button><button class="practice-card" id="room-practice"><span>02 / SELECT</span><div class="practice-mark">⌘</div><h3>关卡训练</h3><p>任意层、任意房直接进入。<br>含两场首领，每房自由选择构筑。</p><small>针对练习 <b>→</b></small></button><button class="practice-card" id="expedition-practice"><span>03 / FULL ROUTE</span><div class="practice-mark">⤳</div><h3>远征训练</h3><p>完整六层与整备流程。<br>默认两次复起，可在出发前调节。</p><small>路线熟悉 <b>→</b></small></button></div><p class="atlas-note">关卡训练、远征训练与无约束面向熟练度练习及调试。正式难度保持原样。</p>`;
@@ -57,12 +57,14 @@ function showSetup(options){
   pendingSetup=options;
   const practice=options.mode.endsWith('practice'),challenge=options.mode==='challenge',advancing=options.advance===true;
   const expedition=['expedition','expedition-practice'].includes(options.mode);
+  const selectableDifficulty=expedition||challenge&&!advancing;
   selectedWeapon=advancing?session.weapon:'blade';
   selectedBuild=advancing&&practice?session.build||'base':practice?'base':'swift';
   document.querySelector('#setup-build-options [data-build=base]').classList.toggle('hidden',!practice);
   document.querySelector('#setup-dialog .weapon-picker').classList.toggle('hidden',advancing&&challenge);
-  $('difficulty-row').classList.toggle('hidden',!expedition);$('difficulty').disabled=!expedition;
-  if(!expedition)$('difficulty').value='normal';
+  $('difficulty-row').classList.toggle('hidden',!selectableDifficulty);$('difficulty').disabled=!selectableDifficulty;
+  if(advancing&&challenge)$('difficulty').value=session.difficulty;
+  else if(!expedition)$('difficulty').value='normal';
   $('setup-title').textContent=options.floor?`第 ${options.floor} 层 · ${options.room==='boss'?'首领房':`房间 ${options.room}`}`:modeNames[options.mode];
   $('setup-eyebrow').textContent=practice?'PRACTICE / NO REWARDS':'PREPARE YOUR BLADE';
   $('setup-description').textContent=practice?'全武器可用 · 默认两次复起 · 出发前可调节 · 不保存训练记录':advancing?'选择下一层构筑后继续。当前武器保持不变。':challenge?'清房后走入右侧传送门继续，每房独立计星；整层通关到整备点，撤离后点数计入关卡收藏。':'武器整趟锁定。每趟两次复起，正式战斗数值保持原样。';
@@ -91,7 +93,9 @@ function updatePicks(){
 }
 function updateDepartureRisk(){
   const setup=pendingSetup;if(!setup)return;
-  $('departure-risk').textContent=setup.mode.endsWith('practice')?'练习不产生点数、星星、收藏或武器解锁。成功后可重复挑战或继续，失败可本房复活。':setup.mode==='challenge'?`本层${setup.floor===1?'不提供构筑':`构筑：${BUILD_NAMES[profile.floorBuilds?.[setup.floor]]||'首次选择后按层保存'}`}。成功后走传送门继续；失败可从入口重打，历史最佳星级保留。整层连续清理才获得本层奖励；中途返回或刷新放弃未结算点数。`:$('difficulty').value==='hard'?'高难：每次死亡清空全部未结算奖励，复起时也会丢失。':'普通：复起不扣奖励；最终失败按失败层扣除此前收获。';
+  const difficulty=$('difficulty').value;
+  const challengeBuild=`本层${setup.floor===1?'不提供构筑':`构筑：${BUILD_NAMES[profile.floorBuilds?.[setup.floor]]||'首次选择后按层保存'}`}。`;
+  $('departure-risk').textContent=setup.mode.endsWith('practice')?'练习不产生点数、星星、收藏或武器解锁。成功后可重复挑战或继续，失败可本房复活。':setup.mode==='challenge'?`${challengeBuild}${difficulty==='hard'?'高难：每次死亡都会清空全部未结算关卡点数，包括复起时的死亡；已结算收藏、星级和解锁保留。':'普通：复起不会扣除未结算点数；复起耗尽后按普通失败规则结算，本层失败奖励不计入。'}每趟两次复起。成功后走传送门继续；中途返回或刷新放弃未结算点数。` :difficulty==='hard'?'高难：每次死亡清空全部未结算奖励，复起时也会丢失。':'普通：复起不扣奖励；最终失败按失败层扣除此前收获。';
 }
 function launch(){
   const setup=pendingSetup;if(!setup)return;
@@ -102,7 +106,7 @@ function launch(){
       game=session.game;if(mode==='challenge')persistProfile(session.profile);
     }else{
       mode=setup.mode;practiceOptions=normalizePracticeOptions(setup.mode.endsWith('practice')?practiceOptions:{});
-      const opts={weapon:selectedWeapon,difficulty:['expedition','expedition-practice'].includes(mode)?$('difficulty').value:'normal',profile};
+      const opts={weapon:selectedWeapon,difficulty:['expedition','expedition-practice','challenge'].includes(mode)?$('difficulty').value:'normal',profile};
       if(mode==='expedition')session=new Session(opts);
       else if(mode==='challenge'||mode==='room-practice'){
         if(mode==='challenge'&&setup.floor>1&&!profile.floorBuilds?.[setup.floor]){setFloorBuild(profile,setup.floor,selectedBuild);persistProfile();}
@@ -129,7 +133,7 @@ function returnToSelection(){toCamp(mode==='challenge'?'challenge':mode==='room-
 function pause(show=true){
   if(!started||currentDialog()==='retry-dialog'||session?.run&&['node','checkpoint','result'].includes(session.run.stage)||session?.completed||session?.needsRevive||session?.awaitingAdvance)return;
   if(!show){closeDialog();return;}
-  $('pause-description').textContent=isPractice()?'训练不保存。成功后可重打或继续，失败可本房复活。无约束返回营地即清除。':mode==='challenge'?'清房后走入传送门继续。本趟默认两次复起，耗尽后再死亡则失败结算；中途返回或刷新会放弃未结算点数。星级、解锁和已结算收藏保留。':'主动重开计一次死亡并消耗复起。中途返回不带出未结算奖励。';
+  $('pause-description').textContent=isPractice()?'训练不保存。成功后可重打或继续，失败可本房复活。无约束返回营地即清除。':mode==='challenge'?`关卡${session.difficulty==='hard'?'高难':'普通'} · 清房后走入传送门继续。本趟默认两次复起；${session.difficulty==='hard'?'每次死亡都会清空未结算点数，包括复起时的死亡。':'普通复起保留未结算点数，耗尽后按普通规则结算。'}中途返回或刷新会放弃未结算点数。星级、解锁和已结算收藏保留。`:'主动重开计一次死亡并消耗复起。中途返回不带出未结算奖励。';
   const single=mode==='single-practice';
   $('training-config').classList.toggle('hidden',!single);$('apply').classList.toggle('hidden',!single);$('config-hint').classList.toggle('hidden',!single);
   if(single){$('dungeon-level').value=game.options.dungeonLevel;$('weapon-level').value=game.options.weaponLevel;$('boon').value=game.options.boon;$('training').value=game.options.training;refreshHint();}
@@ -150,7 +154,8 @@ function showAttemptResult(){
   $('retry-eyebrow').textContent=practice?'PRACTICE / NO REWARDS':'CHALLENGE / BEST RECORD';
   $('retry-title').textContent=success?'房间完成':revives.remaining>0?'势尽 · 是否复起？':'本次挑战失败 · 复起耗尽';
   const budget=revives.total===Infinity?`已消耗 ${revives.used} / 无限`:`剩余复起 ${revives.remaining} / 总复起 ${revives.total}`;
-  $('retry-detail').textContent=success?(mode==='single-practice'?'本房练习完成，可重复本房或返回。':'默认继续下一段路线，也可重复本房。构筑与练习参数保留。'):practice?`${budget}。复起会消耗次数并恢复本房；本房复活会重新开始本房的新一轮练习，复起预算恢复，不保存训练成绩。`:`${result?.source?result.source+'。':''}${budget}。复起继续本趟挑战；耗尽后再次势尽则按远征规则结算失败。历史最佳成绩保留。`;
+  const challengeDeathRule=mode==='challenge'?(session.difficulty==='hard'?'关卡高难：本次死亡已清空全部未结算点数。':'关卡普通：复起保留未结算点数，耗尽后按普通规则结算。'):'复起继续本趟挑战；耗尽后再次势尽则按远征规则结算失败。';
+  $('retry-detail').textContent=success?(mode==='single-practice'?'本房练习完成，可重复本房或返回。':'默认继续下一段路线，也可重复本房。构筑与练习参数保留。'):practice?`${budget}。复起会消耗次数并恢复本房；本房复活会重新开始本房的新一轮练习，复起预算恢复，不保存训练成绩。`:`${result?.source?result.source+'。':''}${budget}。${challengeDeathRule}历史最佳成绩保留。`;
   $('challenge-stars').textContent=practice?'':stars(result?.stars??0);$('challenge-stars').classList.toggle('hidden',practice);
   $('retry-room').textContent=success?'重复本房':'本房复活';$('retry-room').classList.toggle('hidden',!success&&!practice);
   $('retry-return').textContent=mode==='challenge'?'返回选房':'返回';
@@ -202,7 +207,7 @@ function showChallengeNode(){
   $('node-total').textContent=`关卡未结算合计 ${amount(r.pendingTotal)} 点`;
   $('node-reward-note').textContent='撤离后计入关卡收藏 · 与远征点数、武器完全独立';
   $('build-picker').classList.add('hidden');
-  $('node-risk').textContent='继续挑战不会立即结算；本趟两次复起，耗尽后再次死亡按远征规则结算。中途返回或刷新会放弃未结算点数；星级与解锁保留。每轮每层仅获得一次奖励。';
+  $('node-risk').textContent=`关卡${session.difficulty==='hard'?'高难':'普通'} · 当前未结算 ${amount(r.pendingTotal)} 点，剩余复起 ${r.revives} 次。${session.difficulty==='hard'?'每次死亡（包括复起）都会清空全部未结算点数。':'普通复起不会扣点；复起耗尽后按普通失败规则结算。'}中途返回或刷新会放弃未结算点数；星级与解锁保留。每轮每层仅获得一次奖励。`;
   $('withdraw').classList.toggle('hidden',session.floor===6);
   $('node-camp').classList.add('hidden');
   $('continue-run').innerHTML=`${checkpoint?'进入第 4 层':session.floor===3?'挑战断碑守卫':session.floor===6?'挑战古树王庭':'继续挑战下一层'} <span>→</span>`;
@@ -212,9 +217,11 @@ function showChallengeResult(){$('back-title').textContent='返回关卡选房';
   const r=session.ledger,res=r.result;persistProfile(session.profile);
   $('result-eyebrow').textContent='THE CHALLENGE LEDGER';
   $('result-title').textContent=res.outcome==='victory'?'王庭静息 · 关卡挑战完成':res.outcome==='failure'?'关卡止步 · 复起耗尽':'平安归来 · 关卡收获带出';
-  $('result-summary').textContent=`关卡模式 · ${WEAPONS[session.weapon].name} · 第 ${session.floor} 层`;
+  $('result-summary').textContent=`关卡${res.difficulty==='hard'?'高难':'普通'} · ${WEAPONS[session.weapon].name} · 第 ${session.floor} 层`;
   $('result-stats').innerHTML=`<div><span>本次带出</span><b>+${amount(res.kept)}</b><small>关卡武器收藏进度</small></div><div><span>关卡收藏</span><b>${amount(profile.challengeGlaivePoints)}</b><small>满 100 点解锁关卡长刀</small></div><div><span>关卡星级</span><b>${totalStars(profile)} / 40</b><small>历史最佳成绩已保存</small></div>`;
-  $('result-rule').textContent=res.outcome==='failure'?`本趟复起已耗尽，按远征普通难度规则结算；带出 ${amount(res.kept)} 点，损失 ${amount(res.lost)} 点。历史最佳星级与解锁保留，两种模式收藏分别保存。`:'本次奖励已全额计入关卡收藏；远征的进度、点数与武器不受影响。本层已选构筑与逐房解锁保留。';
+  const highDifficulty=r.difficulty==='hard';
+  const deathLoss=highDifficulty&&res.deathLoss?`高难死亡累计清空 ${amount(res.deathLoss)} 点未结算奖励。`:'';
+  $('result-rule').textContent=res.outcome==='failure'?`关卡${highDifficulty?'高难':'普通'}挑战失败；${highDifficulty?deathLoss+`本次带出 ${amount(res.kept)} 点。`:`最终失败扣除率 ${res.rate*100}%，带出 ${amount(res.kept)} 点、损失 ${amount(res.lost)} 点。`}历史最佳星级与解锁保留，两种模式收藏分别保存。`:`${highDifficulty?'关卡高难':'关卡普通'}挑战完成；本次带出 ${amount(res.kept)} 点。${deathLoss}已结算收藏、远征进度和远征点数互相独立；本层构筑与逐房解锁保留。`;
   $('result-collection').textContent=`关卡长刀收藏 ${amount(profile.challengeGlaivePoints)} 点。${profile.challengeGlaivePoints>=100?'关卡坠星长刀已解锁。':'首层完整清理并撤离可带出 100 点。'}已保存在本机浏览器。`;
   openDialog('result-dialog');
 }

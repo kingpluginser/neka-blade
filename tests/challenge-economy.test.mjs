@@ -103,6 +103,32 @@ test('关卡两次复起保留待结算，第三次死亡按远征普通规则�
   assert.equal(nextOuting.profile.roomStars['f1-r3'],2);assert.equal(nextOuting.profile.challengeMaxFloor,2);
 });
 
+test('关卡高难每次死亡清空未结算点数，复起与收藏仍独立于远征',()=>{
+  const session=new ChallengeSession({floor:1,difficulty:'hard',profile:{...defaultProfile(),glaivePoints:37.5}});
+  assert.equal(session.difficulty,'hard');assert.equal(session.ledger.difficulty,'hard');
+  clearFloor(session);assert.equal(session.ledger.pendingTotal,100);
+  assert.equal(session.advance('swift'),true);
+  session.game.damage('hard-death-1','高难死亡一',20,true);session.tick();
+  assert.equal(session.needsRevive,true);assert.equal(session.canRevive,true);
+  assert.equal(session.ledger.pendingTotal,0);assert.equal(session.ledger.deaths[0].lost,100);
+  assert.equal(session.remainingRevives,2);assert.equal(session.profile.challengeGlaivePoints,0);
+  assert.equal(session.revive(),true);assert.equal(session.remainingRevives,1);
+  clearFloor(session);assert.equal(session.ledger.pendingTotal,50);
+  assert.equal(session.advance('breaker'),true);
+  session.game.damage('hard-death-2','高难死亡二',20,true);session.tick();
+  assert.equal(session.ledger.pendingTotal,0);assert.equal(session.ledger.deaths[1].lost,50);
+  assert.equal(session.revive(),true);assert.equal(session.remainingRevives,0);
+  clearFloor(session);assert.equal(session.ledger.pendingTotal,75);
+  assert.equal(session.advance(),true);assert.equal(session.room,'boss');
+  session.game.damage('hard-death-3','高难死亡三',20,true);session.tick();
+  assert.equal(session.ended,true);assert.equal(session.failed,true);assert.equal(session.ledger.result.outcome,'failure');
+  assert.equal(session.ledger.result.difficulty,'hard');assert.equal(session.ledger.result.kept,0);
+  assert.equal(session.ledger.result.deathLoss,225);
+  assert.equal(session.profile.challengeGlaivePoints,0);assert.equal(session.profile.glaivePoints,37.5);
+  assert.equal(session.profile.challengeMaxFloor,3);assert.equal(session.profile.maxFloor,1);
+  assert.equal(session.report().difficulty,'hard');
+});
+
 test('历史全层成绩和跳入后两房不能领取整层奖励，仍可记星和解锁下一层',()=>{
   for(const firstRoom of [2,3]){
     const profile={...defaultProfile(),roomStars:{'f1-r1':2,'f1-r2':2,'f1-r3':2}};
