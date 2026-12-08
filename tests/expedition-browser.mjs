@@ -6,7 +6,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true});
 const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1,reducedMotion:'reduce'}),errors=[],checks=[],routes=[];
 page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
 async function check(name,fn){await fn();checks.push(name);console.log(`PASS ${name}`);}
-async function ready(){await page.addInitScript(()=>{Math.random=()=>.3;});await page.goto('http://127.0.0.1:4173/?test=1&debug=0');await page.waitForFunction(()=>window.__neka);}
+async function ready(){await page.addInitScript(()=>{Math.random=()=>.125;});await page.goto('http://127.0.0.1:4173/?test=1&debug=0');await page.waitForFunction(()=>window.__neka);}
 async function clearBattle(){
   const out=await page.evaluate(async()=>{
     const t=window.__neka,g=t.game,{roomRoute,bossRoute}=await import('/tests/demo-route.mjs');

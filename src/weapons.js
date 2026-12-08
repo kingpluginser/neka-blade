@@ -40,7 +40,7 @@ export const WEAPON_GUIDES={
   glaive:{light:'两段大幅下劈、空中斩',heavy:'踏步重劈，可破盾',boss:'重斩基础伤害3；核心暴露时可处决'},
   bow:{light:'直线快箭、空中射击',heavy:'蓄力贯穿箭，可破盾，最多命中3个目标',boss:'蓄力箭基础伤害3；持续射击削血'},
   staff:{light:'星光弹、空中射击',heavy:'蓄力三向散射，可破盾，同一目标每轮只受伤一次',boss:'蓄力基础伤害2；持续射击削血'},
-  rapier:{light:'两段短幅快劈、空中劈',heavy:'原地窄直刺，可破盾，同线目标无额外上限',boss:'直刺基础伤害2；核心暴露时可处决'},
+  rapier:{light:'两段短幅快劈、空中劈',heavy:'原地窄直刺，可破盾，同线有效范围内无额外上限，每个目标只命中一次',boss:'直刺基础伤害2；核心暴露时可处决'},
   hammer:{light:'两段重砸、空中砸击，正面可破盾',heavy:'原地重砸，一击破盾并击杀盾卫，收招较长',boss:'重砸基础伤害4；核心暴露时可处决'},
 };
 export const movesFor=weapon=>(WEAPONS[weapon]||WEAPONS.blade).moves;
