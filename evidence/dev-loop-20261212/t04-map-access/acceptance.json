@@ -1,6 +1,6 @@
 {
   "suite": "F17 formal map access browser acceptance",
-  "startedAt": "2026-12-11T22:10:24.748Z",
+  "startedAt": "2026-12-12T01:17:35.041Z",
   "fixtureNotes": {
     "hardAccess": "completedNormalDungeons only, with the character kept at Lv.1; an access-gate fixture, not a battle or settlement result.",
     "questDisplay": "completedMainQuests is pre-populated in a saved v1 profile to verify display sourcing; it is not battle evidence."
@@ -45,7 +45,11 @@
               "experience": 0,
               "level": 1,
               "availableTalentPoints": 0,
-              "talents": []
+              "talents": [],
+              "skillLoadout": {
+                "passiveId": "flowing-mind",
+                "activeId": "wind-step"
+              }
             }
           }
         },
@@ -92,7 +96,11 @@
               "experience": 0,
               "level": 1,
               "availableTalentPoints": 0,
-              "talents": []
+              "talents": [],
+              "skillLoadout": {
+                "passiveId": "flowing-mind",
+                "activeId": "wind-step"
+              }
             }
           }
         },
@@ -119,6 +127,14 @@
           "focus": 0,
           "cooldowns": {}
         },
+        "liveResources": {
+          "guard": 2,
+          "focus": 0,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 0
+          }
+        },
         "experienceEvents": [],
         "profileMaterials": {
           "ironScrap": 0,
@@ -131,6 +147,7 @@
           "x": 84,
           "y": 420.2133333333333,
           "facing": 1,
+          "velocityX": 0,
           "grounded": false
         },
         "combat": {
@@ -240,6 +257,16 @@
         "storageBlocked": false,
         "enemyProjectiles": [],
         "combatEvents": [],
+        "characterSkill": {
+          "passiveId": "flowing-mind",
+          "activeId": "wind-step",
+          "passiveName": "游心",
+          "activeName": "疾风步",
+          "cooldownTicks": 0,
+          "activeEffect": null,
+          "lastCast": null,
+          "lastFailureReason": null
+        },
         "reviveCount": 0,
         "revivesRemaining": 2,
         "playerTinted": false,
@@ -292,7 +319,11 @@
               "experience": 0,
               "level": 1,
               "availableTalentPoints": 0,
-              "talents": []
+              "talents": [],
+              "skillLoadout": {
+                "passiveId": "flowing-mind",
+                "activeId": "wind-step"
+              }
             }
           }
         },
@@ -319,6 +350,14 @@
           "focus": 0,
           "cooldowns": {}
         },
+        "liveResources": {
+          "guard": 2,
+          "focus": 0,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 0
+          }
+        },
         "experienceEvents": [],
         "profileMaterials": {
           "ironScrap": 0,
@@ -331,6 +370,7 @@
           "x": 84,
           "y": 420.2133333333333,
           "facing": 1,
+          "velocityX": 0,
           "grounded": false
         },
         "combat": {
@@ -440,6 +480,16 @@
         "storageBlocked": false,
         "enemyProjectiles": [],
         "combatEvents": [],
+        "characterSkill": {
+          "passiveId": "flowing-mind",
+          "activeId": "wind-step",
+          "passiveName": "游心",
+          "activeName": "疾风步",
+          "cooldownTicks": 0,
+          "activeEffect": null,
+          "lastCast": null,
+          "lastFailureReason": null
+        },
         "reviveCount": 0,
         "revivesRemaining": 2,
         "playerTinted": false,
@@ -493,7 +543,11 @@
                 "experience": 0,
                 "level": 1,
                 "availableTalentPoints": 0,
-                "talents": []
+                "talents": [],
+                "skillLoadout": {
+                  "passiveId": "flowing-mind",
+                  "activeId": "wind-step"
+                }
               }
             }
           },
@@ -511,12 +565,12 @@
     "ignoredFaviconRequests": [
       {
         "page": "fresh-v1",
-        "sourceUrl": "http://127.0.0.1:54982/favicon.ico",
+        "sourceUrl": "http://127.0.0.1:59420/favicon.ico",
         "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
       }
     ]
   },
-  "serverPid": 19236,
+  "serverPid": 20924,
   "environment": {
     "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
     "viewport": {
@@ -527,5 +581,5 @@
     "phaserVersion": "4.2.1"
   },
   "passed": true,
-  "finishedAt": "2026-12-11T22:10:27.958Z"
+  "finishedAt": "2026-12-12T01:17:38.387Z"
 }

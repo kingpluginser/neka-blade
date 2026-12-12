@@ -1,0 +1,75 @@
+✔ ground acceleration, braking and reversal preserve the adopted 60/80 U timing (0.9795ms)
+✔ movement obeys attack speed caps and defense action overrides (0.1671ms)
+✖ swift-step scales ordinary movement but leaves dodge speed unchanged (5.2964ms)
+✔ a jump is available for six airborne ticks after leaving ground, and consuming it forbids a second jump (0.1587ms)
+✔ zero material start has a free ordinary blade; unlocked bow also starts ordinary (1.9927ms)
+✔ crafting requires discovery, recipe and materials independently and never mutates on rejection (0.1662ms)
+✔ source clues record knowledge alone for every supported source and are idempotent (1.2796ms)
+✔ source clues reject unknown IDs and camp interactions during an expedition without mutation (0.3302ms)
+✔ old version-one saves gain a clue only on interaction and keep it after expedition failure (0.4633ms)
+✔ experience waits for terminal settlement; first room reaches level two and repeat settlement is idempotent (0.5601ms)
+✔ no-hit experience is once per encounter and reviving cannot erase hit history (0.3328ms)
+✔ failed unfinished encounter earns zero while full victory grants 550 and no-hit victory grants 595 (1.2354ms)
+✔ victory settlement requires the boss core to be spawned and actually picked up (0.5328ms)
+✔ level thresholds cap at five with four earned points and six single-point talents reset free (0.4075ms)
+✔ configuration locks in expedition and character snapshot remains independent (0.1846ms)
+✔ guarded-start adds one guard once to both expedition entry snapshots (0.1674ms)
+✔ normal-clear prerequisite is shared and recommendation does not become a hard gate (0.1294ms)
+✔ victory alone records shared main quest, normal clear and brought-out recipe (0.845ms)
+✔ spawn and preview reveal nothing; actual pickup reveals all materials in that slot once (0.3219ms)
+✔ draw choice persists candidates, blocks upgrade immediately and reveals only the actual chosen weapon (0.4354ms)
+✔ keeping a drawn offer consumes the opportunity and cannot upgrade later (0.1991ms)
+✔ three upgrades guarantee epic with no fourth room reward; a new run resets to ordinary (0.3487ms)
+✔ early epic offers at most two later material substitutes and both remain at risk (0.4268ms)
+✔ epic material substitute records iron discovery, while a living boss cannot spawn or claim its core (0.6546ms)
+✔ fixed drops total 12 iron, 3 crystal, 1 core with no automatic room materials (1.1809ms)
+✔ boss defeat preserves final combat resources and rejects invalid snapshots atomically (0.4138ms)
+✔ one risk segment loses all pending materials on final failure, but discovery and experience stay (0.5062ms)
+✔ hard death clears materials but never refunds claimed slots or earned experience (0.2211ms)
+✔ two revives keep room rewards independent; third death settles once (0.1922ms)
+✔ interruption keeps earned/picked rewards and revive count while restoring room entry resources (0.3554ms)
+✔ cross-room resources carry forward instead of refilling (0.2252ms)
+✔ saving a settlement failure cannot change the previously saved run; reload can settle once (1.246ms)
+✔ same inputs and fixed random produce byte-identical envelopes without mutating inputs (0.4129ms)
+✔ normal failure discards failed segment then aggregates each material before rounding (0.0911ms)
+✔ quality weights honor every boundary in all three rooms and invalid rolls are atomic (0.9237ms)
+✔ every legal transition survives complete save and reload without changing the envelope (5.5088ms)
+✔ out-of-order commands and stale abandon confirmations cannot settle another run (0.3893ms)
+✔ a second character shares discoveries and access while experience and talent points remain independent (0.3184ms)
+✔ light and heavy talents affect only their matching base attacks (0.7208ms)
+✔ parry opening adds to the matching attack talent without rounding (0.1795ms)
+✔ parry opening lasts 90 ticks and is inactive at the expiry tick (0.5394ms)
+✔ swift-step exposes an additive five-percent movement bonus (0.1255ms)
+✔ evasion focus is granted only for a new successful dodge outcome (0.157ms)
+✔ guarded-start grants one initial guard up to the supplied cap (0.1396ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 43
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 158.0461
+
+✖ failing tests:
+
+test at tests\player-movement.test.mjs:29:1
+✖ swift-step scales ordinary movement but leaves dodge speed unchanged (5.2964ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(Math.abs(velocity - 7.35) < 1e-12)
+  
+      at TestContext.<anonymous> (file:///E:/Project/ai-game/neka-blade/tests/player-movement.test.mjs:33:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

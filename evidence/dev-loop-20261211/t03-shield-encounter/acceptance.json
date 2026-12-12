@@ -54,7 +54,7 @@
       ],
       "block": {
         "type": "enemy_shield",
-        "tick": 47,
+        "tick": 50,
         "enemyId": "shield-a",
         "attackId": "player-action:1",
         "outcome": "blocked",
@@ -63,19 +63,19 @@
       },
       "break": {
         "type": "enemy_shield",
-        "tick": 98,
+        "tick": 101,
         "enemyId": "shield-a",
         "attackId": "player-action:2",
         "outcome": "shield_broken",
         "health": 2,
-        "brokenUntil": 188
+        "brokenUntil": 191
       },
       "guardAfterBreak": 2,
       "slotAfterBreak": null,
       "bodyHealthAfterHeavy": 2,
       "followUp": {
         "type": "enemy_hit",
-        "tick": 128,
+        "tick": 131,
         "enemyId": "shield-a",
         "attackId": "player-action:3",
         "damage": 1,
