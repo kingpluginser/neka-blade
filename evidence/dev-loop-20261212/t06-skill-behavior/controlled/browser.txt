@@ -1,4 +1,0 @@
-npm notice run neka-blade@0.5.1 test:character-skills
-npm notice run node tests/character-skills.browser.mjs
-F04 character skills acceptance passed: fresh and legacy loadouts, refresh persistence, expedition lock, real F-key cost/cooldown, concentration, wind-step and wind-wave effects.
-Evidence: evidence\dev-loop-20261212\t06-skill-behavior\controlled\t04-character-skills\browser

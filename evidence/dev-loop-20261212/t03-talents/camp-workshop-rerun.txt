@@ -1,2 +1,0 @@
-Workshop/talent acceptance passed: fresh blade route, discovery, extraction, atomic craft, persisted talent configuration and bow damage.
-Evidence: evidence\dev-loop-20261212\t03-workshop and evidence\dev-loop-20261212\t03-talents

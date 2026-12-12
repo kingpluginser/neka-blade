@@ -1,4 +1,0 @@
-warning: in the working copy of 'docs/DEVELOPMENT_DECISIONS.md', LF will be replaced by CRLF the next time Git touches it
-warning: in the working copy of 'docs/design/CHARACTER_SKILLS.md', LF will be replaced by CRLF the next time Git touches it
-warning: in the working copy of 'tests/character-skills-scene.test.mjs', LF will be replaced by CRLF the next time Git touches it
-warning: in the working copy of 'tests/character-skills.browser.mjs', LF will be replaced by CRLF the next time Git touches it
