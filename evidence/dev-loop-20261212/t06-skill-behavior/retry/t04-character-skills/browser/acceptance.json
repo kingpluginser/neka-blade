@@ -1,0 +1,204 @@
+{
+  "suite": "F04 Wanderer character skills browser acceptance",
+  "startedAt": "2026-12-12T01:23:03.096Z",
+  "fixtureNotes": {
+    "legacySave": "A valid schema-v1 save with only the new skillLoadout field removed. It checks compatibility and remains byte-identical until the player selects a skill in camp.",
+    "combatSkills": "Each active-skill route begins from a valid startExpedition result with focus=100. This resource fixture isolates affordability; the skill itself is cast with real keyboard input and combat actors are never seeded or mutated."
+  },
+  "scenarios": {
+    "freshDefaultAndExpeditionLock": {
+      "selected": {
+        "passiveId": "flowing-mind",
+        "activeId": "wind-step"
+      },
+      "savedExpeditionLoadout": {
+        "passiveId": "flowing-mind",
+        "activeId": "wind-step"
+      },
+      "campConfigurationHidden": true
+    },
+    "legacySaveSelectionAndLock": {
+      "legacyBytesPreservedBeforeChoice": true,
+      "chosen": {
+        "passiveId": "drifting",
+        "activeId": "concentration"
+      },
+      "survivedRefresh": true,
+      "savedExpeditionLoadout": {
+        "passiveId": "drifting",
+        "activeId": "concentration"
+      },
+      "legacyHintCleared": true
+    },
+    "concentration": {
+      "focusAfterCast": 50,
+      "cooldownAtCapture": 180,
+      "activeEffect": {
+        "skillId": "concentration",
+        "remainingTicks": 60,
+        "enemyTimeScale": 0.4
+      },
+      "repeatCastRejected": true
+    },
+    "windStep": {
+      "focusAfterCast": 75,
+      "cooldownAtCapture": 294,
+      "playerStartX": 84,
+      "playerEndX": 200.03999999999996,
+      "distancePixels": 116.03999999999996,
+      "runtimeDistanceUnits": 3.626249999999999,
+      "blockedByLivingEnemy": true,
+      "remainingVelocityX": 0,
+      "maxDistanceUnits": 5,
+      "input": "F along the current facing"
+    },
+    "windWave": {
+      "focusAfterCast": 70,
+      "cooldownAtCapture": 406,
+      "target": "pursuer-a",
+      "targetStartX": 209.83999999999992,
+      "targetEndX": 239.03999999999996,
+      "awayDirection": 1,
+      "awayDistancePixels": 29.200000000000045,
+      "healthBefore": 2,
+      "healthAfter": 2,
+      "damage": 0,
+      "castEvent": {
+        "skillId": "wind-wave",
+        "tick": 25
+      }
+    },
+    "insufficientFocus": {
+      "saveUnchanged": true,
+      "focus": 0,
+      "cooldown": 0,
+      "effect": null
+    },
+    "storageFailure": {
+      "saveUnchanged": true,
+      "focus": 100,
+      "cooldown": 0,
+      "effect": null,
+      "storageBlocked": true
+    },
+    "windStepWorldBoundary": {
+      "x": 11,
+      "measuredDistanceUnits": 2.28125,
+      "velocityX": 0
+    },
+    "checkpointCooldown": {
+      "fixture": "three domain clears; no combat actor mutation",
+      "originalCooldownTicks": 300,
+      "beforeContinue": 265,
+      "bossEntry": 264,
+      "liveAfterEntry": 263,
+      "focus": 80
+    },
+    "realConcentrationTiming": {
+      "fixture": "legal checkpoint; no actor mutation",
+      "samples": {
+        "before": {
+          "simulationTick": 2,
+          "guardianTick": 1,
+          "x": 736.64,
+          "health": 12,
+          "phase": "approach",
+          "bodyVelocityX": 38.400000000000006
+        },
+        "after": {
+          "simulationTick": 22,
+          "guardianTick": 9,
+          "x": 749.4399999999997,
+          "health": 12,
+          "phase": "approach",
+          "bodyVelocityX": 38.400000000000006
+        }
+      },
+      "elapsed": 20,
+      "enemyElapsed": 8,
+      "pauseFrozen": {
+        "simulationTick": 22,
+        "cooldown": 160,
+        "effectRemainingTicks": 40,
+        "observedAnimationFrames": 5
+      }
+    },
+    "realWindWaveBossTiming": {
+      "fixture": "legal checkpoint; no actor mutation",
+      "samples": {
+        "before": {
+          "simulationTick": 29,
+          "guardianTick": 29,
+          "x": 780.3200000000006,
+          "health": 12,
+          "phase": "approach",
+          "bodyVelocityX": 67.19999999999999
+        },
+        "after": {
+          "simulationTick": 39,
+          "guardianTick": 39,
+          "x": 791.5200000000007,
+          "health": 12,
+          "phase": "approach",
+          "bodyVelocityX": 67.19999999999999
+        }
+      },
+      "elapsed": 10,
+      "damage": 0
+    },
+    "realReflectionDuringConcentration": {
+      "fixture": "legal checkpoint; all boss counters from real Q/F input",
+      "castTick": 137,
+      "counterTick": 151,
+      "hitTick": 152,
+      "reflectionTravelTicks": 1,
+      "guardianHealth": 11,
+      "guard": 2
+    },
+    "earnedFocusAndRestore": {
+      "fixture": "valid initial expedition with zero focus; real D/Q/F/R input; no actor mutations",
+      "focusAfterParries": [
+        20,
+        40
+      ],
+      "focusAfterCast": 15,
+      "focusAfterRevive": 0,
+      "cooldownAfterRevive": 0,
+      "repeatedAttackId": "pursuer-a:attack:1",
+      "retryFocusGain": 20,
+      "focusAfterReload": 0,
+      "focusAfterNewParry": 20
+    }
+  },
+  "telemetry": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": [],
+    "ignoredFaviconRequests": [
+      {
+        "page": "new-save-defaults",
+        "sourceUrl": "http://127.0.0.1:60132/favicon.ico",
+        "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "page": "boss-skill-concentration",
+        "sourceUrl": "http://127.0.0.1:60132/favicon.ico",
+        "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      }
+    ]
+  },
+  "serverPid": 32180,
+  "environment": {
+    "browser": "154.0.8037.98",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "passed": false,
+  "failure": {
+    "message": "page.waitForFunction: Timeout 12000ms exceeded. | {\"scene\":\"Expedition\",\"paused\":false,\"phase\":\"combat\",\"roomNumber\":1,\"spawnedDropSlots\":[],\"claimedDropSlots\":[],\"pendingMaterials\":{\"ironScrap\":0,\"forestCrystal\":0,\"brokenTabletCore\":0},\"reward\":null,\"resources\":{\"guard\":2,\"focus\":0,\"cooldowns\":{}},\"liveResources\":{\"guard\":0,\"focus\":0,\"cooldowns\":{\"dodge\":0,\"characterSkill\":0}},\"experienceEvents\":[],\"profileMaterials\":{\"ironScrap\":0,\"forestCrystal\":0,\"brokenTabletCore\":0},\"weaponId\":\"blade\",\"simulationTicks\":770,\"player\":{\"x\":253.95555555555558,\"y\":454,\"facing\":1,\"velocityX\":0,\"grounded\":true},\"combat\":{\"kind\":\"hurt\",\"frame\":0,\"id\":3,\"direction\":1,\"active\":false,\"aimAngle\":0,\"fireProjectile\":false,\"parryActive\":false,\"invulnerable\":false,\"movementScale\":0,\"dodgeSpeed\":0,\"jump\":false},\"playerCombat\":{\"guard\":0,\"maxGuard\":3,\"protectedUntil\":212,\"lastDamageTick\":167,\"dead\":true,\"resolvedAttackIds\":[\"pursuer-a:attack:2\",\"pursuer-a:attack:3\"]},\"enemy\":{\"id\":\"pursuer-a\",\"type\":\"pursuer\",\"lane\":\"melee\",\"dropSlotId\":\"r1/pursuer-a/iron\",\"alive\":true,\"x\":214.31999999999994,\"y\":454,\"phase\":\"active\",\"phaseTick\":1,\"direction\":1,\"attackId\":\"pursuer-a:attack:3\",\"health\":2,\"maxHealth\":2,\"shielded\":false,\"shieldBrokenUntil\":0,\"encounterStarted\":true},\"enemies\":[{\"id\":\"pursuer-a\",\"type\":\"pursuer\",\"lane\":\"melee\",\"dropSlotId\":\"r1/pursuer-a/iron\",\"alive\":true,\"x\":214.31999999999994,\"y\":454,\"phase\":\"active\",\"phaseTick\":1,\"direction\":1,\"attackId\":\"pursuer-a:attack:3\",\"health\":2,\"maxHealth\":2,\"shielded\":false,\"shieldBrokenUntil\":0},{\"id\":\"pursuer-b\",\"type\":\"pursuer\",\"lane\":\"melee\",\"dropSlotId\":\"r1/pursuer-b/iron\",\"alive\":true,\"x\":426,\"y\":454,\"phase\":\"approach\",\"phaseTick\":0,\"direction\":-1,\"attackId\":null,\"health\":2,\"maxHealth\":2,\"shielded\":false,\"shieldBrokenUntil\":0},{\"id\":\"crossbow-a\",\"type\":\"crossbowman\",\"lane\":\"ranged\",\"dropSlotId\":\"r1/archer/iron-crystal\",\"alive\":true,\"x\":820,\"y\":422,\"phase\":\"approach\",\"phaseTick\":0,\"direction\":-1,\"attackId\":null,\"health\":2,\"maxHealth\":2,\"shielded\":false,\"shieldBrokenUntil\":0}],\"guardian\":null,\"guardianProjectiles\":[],\"attackSlots\":{\"melee\":\"pursuer-a\",\"ranged\":null},\"mixedPressureActive\":true,\"defeatedEnemyIds\":[],\"activeDropSlots\":[],\"nearExit\":false,\"storageBlocked\":false,\"enemyProjectiles\":[],\"combatEvents\":[{\"type\":\"enemy_telegraph\",\"tick\":29,\"enemyId\":\"pursuer-a\",\"lane\":\"melee\",\"meleeSlot\":\"pursuer-a\",\"rangedSlot\":null},{\"type\":\"enemy_attack\",\"tick\":53,\"enemyId\":\"pursuer-a\",\"lane\":\"melee\",\"kind\":\"melee\"},{\"type\":\"enemy_telegraph\",\"tick\":86,\"enemyId\":\"pursuer-a\",\"lane\":\"melee\",\"meleeSlot\":\"pursuer-a\",\"rangedSlot\":null},{\"type\":\"enemy_attack\",\"tick\":110,\"enemyId\":\"pursuer-a\",\"lane\":\"melee\",\"kind\":\"melee\"},{\"type\":\"player_hit\",\"tick\":110,\"attackId\":\"pursuer-a:attack:2\",\"enemyId\":\"pursuer-a\",\"damage\":1,\"guard\":1},{\"type\":\"player_attack_resolved\",\"tick\":110,\"attackId\":\"pursuer-a:attack:2\",\"enemyId\":\"pursuer-a\",\"outcome\":\"hit\"},{\"type\":\"player_attack_resolved\",\"tick\":111,\"attackId\":\"pursuer-a:attack:2\",\"enemyId\":\"pursuer-a\",\"outcome\":\"already_resolved\"},{\"type\":\"player_attack_resolved\",\"tick\":112,\"attackId\":\"pursuer-a:attack:2\",\"enemyId\":\"pursuer-a\",\"outcome\":\"already_resolved\"},{\"type\":\"enemy_telegraph\",\"tick\":143,\"enemyId\":\"pursuer-a\",\"lane\":\"melee\",\"meleeSlot\":\"pursuer-a\",\"rangedSlot\":null},{\"type\":\"enemy_attack\",\"tick\":167,\"enemyId\":\"pursuer-a\",\"lane\":\"melee\",\"kind\":\"melee\"},{\"type\":\"player_hit\",\"tick\":167,\"attackId\":\"pursuer-a:attack:3\",\"enemyId\":\"pursuer-a\",\"damage\":1,\"guard\":0},{\"type\":\"player_downed\",\"tick\":167,\"attackId\":\"pursuer-a:attack:3\"},{\"type\":\"player_attack_resolved\",\"tick\":167,\"attackId\":\"pursuer-a:attack:3\",\"enemyId\":\"pursuer-a\",\"outcome\":\"killed\"}],\"characterSkill\":{\"passiveId\":\"flowing-mind\",\"activeId\":\"wind-step\",\"passiveName\":\"游心\",\"activeName\":\"疾风步\",\"cooldownTicks\":0,\"activeEffect\":null,\"lastCast\":null,\"lastFailureReason\":null},\"reviveCount\":0,\"revivesRemaining\":1,\"playerTinted\":false,\"projectiles\":[],\"attackArcVisible\":false,\"error\":null}",
+    "stack": "Error: page.waitForFunction: Timeout 12000ms exceeded. | {\"scene\":\"Expedition\",\"paused\":false,\"phase\":\"combat\",\"roomNumber\":1,\"spawnedDropSlots\":[],\"claimedDropSlots\":[],\"pendingMaterials\":{\"ironScrap\":0,\"forestCrystal\":0,\"brokenTabletCore\":0},\"reward\":null,\"resources\":{\"guard\":2,\"focus\":0,\"cooldowns\":{}},\"liveResources\":{\"guard\":0,\"focus\":0,\"cooldowns\":{\"dodge\":0,\"characterSkill\":0}},\"experienceEvents\":[],\"profileMaterials\":{\"ironScrap\":0,\"forestCrystal\":0,\"brokenTabletCore\":0},\"weaponId\":\"blade\",\"simulationTicks\":770,\"player\":{\"x\":253.95555555555558,\"y\":454,\"facing\":1,\"velocityX\":0,\"grounded\":true},\"combat\":{\"kind\":\"hurt\",\"frame\":0,\"id\":3,\"direction\":1,\"active\":false,\"aimAngle\":0,\"fireProjectile\":false,\"parryActive\":false,\"invulnerable\":false,\"movementScale\":0,\"dodgeSpeed\":0,\"jump\":false},\"playerCombat\":{\"guard\":0,\"maxGuard\":3,\"protectedUntil\":212,\"lastDamageTick\":167,\"dead\":true,\"resolvedAttackIds\":[\"pursuer-a:attack:2\",\"pursuer-a:attack:3\"]},\"enemy\":{\"id\":\"pursuer-a\",\"type\":\"pursuer\",\"lane\":\"melee\",\"dropSlotId\":\"r1/pursuer-a/iron\",\"alive\":true,\"x\":214.31999999999994,\"y\":454,\"phase\":\"active\",\"phaseTick\":1,\"direction\":1,\"attackId\":\"pursuer-a:attack:3\",\"health\":2,\"maxHealth\":2,\"shielded\":false,\"shieldBrokenUntil\":0,\"encounterStarted\":true},\"enemies\":[{\"id\":\"pursuer-a\",\"type\":\"pursuer\",\"lane\":\"melee\",\"dropSlotId\":\"r1/pursuer-a/iron\",\"alive\":true,\"x\":214.31999999999994,\"y\":454,\"phase\":\"active\",\"phaseTick\":1,\"direction\":1,\"attackId\":\"pursuer-a:attack:3\",\"health\":2,\"maxHealth\":2,\"shielded\":false,\"shieldBrokenUntil\":0},{\"id\":\"pursuer-b\",\"type\":\"pursuer\",\"lane\":\"melee\",\"dropSlotId\":\"r1/pursuer-b/iron\",\"alive\":true,\"x\":426,\"y\":454,\"phase\":\"approach\",\"phaseTick\":0,\"direction\":-1,\"attackId\":null,\"health\":2,\"maxHealth\":2,\"shielded\":false,\"shieldBrokenUntil\":0},{\"id\":\"crossbow-a\",\"type\":\"crossbowman\",\"lane\":\"ranged\",\"dropSlotId\":\"r1/archer/iron-crystal\",\"alive\":true,\"x\":820,\"y\":422,\"phase\":\"approach\",\"phaseTick\":0,\"direction\":-1,\"attackId\":null,\"health\":2,\"maxHealth\":2,\"shielded\":false,\"shieldBrokenUntil\":0}],\"guardian\":null,\"guardianProjectiles\":[],\"attackSlots\":{\"melee\":\"pursuer-a\",\"ranged\":null},\"mixedPressureActive\":true,\"defeatedEnemyIds\":[],\"activeDropSlots\":[],\"nearExit\":false,\"storageBlocked\":false,\"enemyProjectiles\":[],\"combatEvents\":[{\"type\":\"enemy_telegraph\",\"tick\":29,\"enemyId\":\"pursuer-a\",\"lane\":\"melee\",\"meleeSlot\":\"pursuer-a\",\"rangedSlot\":null},{\"type\":\"enemy_attack\",\"tick\":53,\"enemyId\":\"pursuer-a\",\"lane\":\"melee\",\"kind\":\"melee\"},{\"type\":\"enemy_telegraph\",\"tick\":86,\"enemyId\":\"pursuer-a\",\"lane\":\"melee\",\"meleeSlot\":\"pursuer-a\",\"rangedSlot\":null},{\"type\":\"enemy_attack\",\"tick\":110,\"enemyId\":\"pursuer-a\",\"lane\":\"melee\",\"kind\":\"melee\"},{\"type\":\"player_hit\",\"tick\":110,\"attackId\":\"pursuer-a:attack:2\",\"enemyId\":\"pursuer-a\",\"damage\":1,\"guard\":1},{\"type\":\"player_attack_resolved\",\"tick\":110,\"attackId\":\"pursuer-a:attack:2\",\"enemyId\":\"pursuer-a\",\"outcome\":\"hit\"},{\"type\":\"player_attack_resolved\",\"tick\":111,\"attackId\":\"pursuer-a:attack:2\",\"enemyId\":\"pursuer-a\",\"outcome\":\"already_resolved\"},{\"type\":\"player_attack_resolved\",\"tick\":112,\"attackId\":\"pursuer-a:attack:2\",\"enemyId\":\"pursuer-a\",\"outcome\":\"already_resolved\"},{\"type\":\"enemy_telegraph\",\"tick\":143,\"enemyId\":\"pursuer-a\",\"lane\":\"melee\",\"meleeSlot\":\"pursuer-a\",\"rangedSlot\":null},{\"type\":\"enemy_attack\",\"tick\":167,\"enemyId\":\"pursuer-a\",\"lane\":\"melee\",\"kind\":\"melee\"},{\"type\":\"player_hit\",\"tick\":167,\"attackId\":\"pursuer-a:attack:3\",\"enemyId\":\"pursuer-a\",\"damage\":1,\"guard\":0},{\"type\":\"player_downed\",\"tick\":167,\"attackId\":\"pursuer-a:attack:3\"},{\"type\":\"player_attack_resolved\",\"tick\":167,\"attackId\":\"pursuer-a:attack:3\",\"enemyId\":\"pursuer-a\",\"outcome\":\"killed\"}],\"characterSkill\":{\"passiveId\":\"flowing-mind\",\"activeId\":\"wind-step\",\"passiveName\":\"游心\",\"activeName\":\"疾风步\",\"cooldownTicks\":0,\"activeEffect\":null,\"lastCast\":null,\"lastFailureReason\":null},\"reviveCount\":0,\"revivesRemaining\":1,\"playerTinted\":false,\"projectiles\":[],\"attackArcVisible\":false,\"error\":null}\n    at file:///E:/Project/ai-game/neka-blade/tests/character-skills.browser.mjs:112:11\n    at async waitFor (file:///E:/Project/ai-game/neka-blade/tests/character-skills.browser.mjs:109:3)\n    at async verifyRealDodgeFocus (file:///E:/Project/ai-game/neka-blade/tests/character-skills.browser.mjs:649:7)\n    at async runAcceptance (file:///E:/Project/ai-game/neka-blade/tests/character-skills.browser.mjs:904:3)\n    at async file:///E:/Project/ai-game/neka-blade/tests/character-skills.browser.mjs:926:3"
+  },
+  "finishedAt": "2026-12-12T01:23:36.729Z"
+}
