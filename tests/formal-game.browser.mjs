@@ -253,8 +253,10 @@ try {
         },
       };
     });
-    error.message += `\nLayout at desktop-resize timeout:\n${JSON.stringify(layoutAtTimeout, null, 2)}`;
-    throw error;
+    throw new Error(
+      `${error.message}\nLayout at desktop-resize timeout:\n${JSON.stringify(layoutAtTimeout, null, 2)}`,
+      { cause: error },
+    );
   }
   await page.evaluate(() => { window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('focus')); });
   assert.equal(await page.evaluate(() => window.__nekaFormal.snapshot().paused), true, 'focus return must not resume a manual pause');
