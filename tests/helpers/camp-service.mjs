@@ -14,6 +14,7 @@ export async function approachCampNpc(page, id) {
   assert.equal(Number.isFinite(target), true, 'the camp snapshot exposes NPC ' + id);
   if (current.nearbyCampNpc !== id) {
     const key = target > current.player.x ? 'ArrowRight' : 'ArrowLeft';
+    await page.bringToFront();
     await page.keyboard.down(key);
     try {
       try {
@@ -30,6 +31,11 @@ export async function approachCampNpc(page, id) {
             nearbyCampNpc: snapshot.nearbyCampNpc,
             simulationTicks: snapshot.simulationTicks,
             scene: snapshot.scene,
+            appScene: window.__nekaApp.currentScene,
+            pageVisibility: document.visibilityState,
+            pageHasFocus: document.hasFocus(),
+            gameLoopRunning: window.__nekaApp.game.loop.running,
+            campSceneStatus: camp.sys.settings.status,
             activeCampService: snapshot.activeCampService,
             keyboardKeyDown: {
               left: camp.cursors.left.isDown || camp.leftKey.isDown,
