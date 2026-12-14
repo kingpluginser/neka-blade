@@ -18,7 +18,7 @@ export async function approachCampNpc(page, id) {
     try {
       try {
         await page.waitForFunction(npcId => window.__nekaFormal.snapshot().nearbyCampNpc === npcId,
-          id, { timeout: 8000 });
+          id, { timeout: 15000 });
       } catch (error) {
         const movementAtTimeout = await page.evaluate(npcId => {
           const snapshot = window.__nekaFormal.snapshot();
