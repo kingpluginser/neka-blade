@@ -74,20 +74,38 @@ async function openBrowserPage(browser, url, viewport) {
 }
 
 async function waitForViewportLayout(page) {
-  await page.waitForFunction(() => {
-    const canvas = document.querySelector('#game canvas');
-    const game = document.querySelector('#game');
-    const hud = document.querySelector('#hud-strip');
-    if (!canvas || !game || !hud) return false;
-    const canvasBounds = canvas.getBoundingClientRect();
-    const gameBounds = game.getBoundingClientRect();
-    const hudBounds = hud.getBoundingClientRect();
-    return Math.abs(canvasBounds.x - gameBounds.x) <= 1
-      && Math.abs(canvasBounds.y - gameBounds.y) <= 1
-      && Math.abs(canvasBounds.width - gameBounds.width) <= 1
-      && Math.abs(canvasBounds.height - gameBounds.height) <= 1
-      && Math.abs(hudBounds.y - canvasBounds.bottom) <= 1;
-  });
+  try {
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector('#game canvas');
+      const game = document.querySelector('#game');
+      const hud = document.querySelector('#hud-strip');
+      if (!canvas || !game || !hud) return false;
+      const canvasBounds = canvas.getBoundingClientRect();
+      const gameBounds = game.getBoundingClientRect();
+      const hudBounds = hud.getBoundingClientRect();
+      return Math.abs(canvasBounds.x - gameBounds.x) <= 1
+        && Math.abs(canvasBounds.y - gameBounds.y) <= 1
+        && Math.abs(canvasBounds.width - gameBounds.width) <= 1
+        && Math.abs(canvasBounds.height - gameBounds.height) <= 1
+        && Math.abs(hudBounds.y - canvasBounds.bottom) <= 1;
+    });
+  } catch (error) {
+    const layout = await page.evaluate(() => {
+      const bounds = selector => {
+        const { x, y, width, height, bottom } = document.querySelector(selector).getBoundingClientRect();
+        return { x, y, width, height, bottom };
+      };
+      return {
+        viewport: { width: innerWidth, height: innerHeight, devicePixelRatio },
+        hudVariable: getComputedStyle(document.documentElement).getPropertyValue('--hud-height').trim(),
+        canvas: bounds('#game canvas'),
+        game: bounds('#game'),
+        hud: bounds('#hud-strip'),
+      };
+    });
+    error.message += '; viewport layout: ' + JSON.stringify(layout);
+    throw error;
+  }
 }
 
 async function assertViewport(page, width, height, screenshot) {
