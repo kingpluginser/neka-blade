@@ -62,8 +62,8 @@ async function observeCombat(page, expected, key) {
   return page.evaluate(() => window.__combatObservation.match);
 }
 
-async function holdExpeditionAt(page, predicate) {
-  await page.evaluate(source => {
+async function holdExpeditionAt(page, predicate, setup) {
+  await page.evaluate(({ source, setup }) => {
     const scene = window.__nekaApp.game.scene.getScene('Expedition');
     let observation = window.__combatTickObservation;
     if (!observation) {
@@ -77,9 +77,10 @@ async function holdExpeditionAt(page, predicate) {
       };
       observation.restore = () => { scene.tick = tick; delete window.__combatTickObservation; };
     }
-    observation.target = new Function('return (' + source + ')();');
+    const target = new Function('setup', 'return (' + source + ')(setup);');
+    observation.target = () => target(setup);
     observation.held = Boolean(observation.target());
-  }, predicate.toString());
+  }, { source: predicate.toString(), setup });
   await page.waitForFunction(() => window.__combatTickObservation.held, null, { timeout: 15000 });
 }
 
@@ -734,8 +735,22 @@ try {
   assert.equal(firstHit.playerCombat.protectedUntil, firstDamageEvent.tick + 45);
   assert.equal(await damagePage.locator('#revives-value').textContent(), '2', 'a nonlethal hit does not spend a revive');
   await damagePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-hit.png'), fullPage: true });
-  await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 8, firstDamageEvent.tick);
-  assert.equal((await damagePage.evaluate(() => window.__nekaFormal.snapshot().playerTinted)), false, 'the player hit flash clears after eight simulation ticks');
+  await holdExpeditionAt(damagePage, setup =>
+    window.__nekaFormal.snapshot().simulationTicks >= setup.untilTick,
+  { untilTick: firstDamageEvent.tick + 8 });
+  const hitFlashExpiry = await damagePage.evaluate(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    return {
+      tick: window.__nekaFormal.snapshot().simulationTicks,
+      playerTinted: window.__nekaFormal.snapshot().playerTinted,
+      playerTintUntil: scene.playerTintUntil,
+      tint: scene.player.tint,
+      tintMode: scene.player.tintMode,
+    };
+  });
+  assert.equal(hitFlashExpiry.playerTinted, false,
+    'the player hit flash clears after eight simulation ticks: ' + JSON.stringify(hitFlashExpiry));
+  await damagePage.evaluate(() => window.__combatTickObservation?.restore());
   await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 44, firstDamageEvent.tick);
   assert.equal((await damagePage.evaluate(() => window.__nekaFormal.snapshot().playerCombat.guard)), 1,
     'the same attack and ordinary hits within 45 ticks must not remove another guard');
