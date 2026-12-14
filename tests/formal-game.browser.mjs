@@ -499,9 +499,18 @@ try {
   assert.equal(parrySnapshot.playerCombat.guard, 2, 'a successful front parry must preserve guard');
   assert.equal(parrySnapshot.enemy.phase, 'staggered', 'a successful parry must interrupt and stagger the pursuer');
   await bladePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-parry.png'), fullPage: true });
-  await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().combat.kind === 'idle');
+  await holdExpeditionAt(bladePage, () => window.__nekaFormal.snapshot().combat.kind === 'idle');
+  await bladePage.bringToFront();
   await bladePage.keyboard.press('j');
-  await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().enemy.health === 1);
+  const lightInput = await bladePage.evaluate(() => ({
+    tick: window.__nekaFormal.snapshot().simulationTicks,
+    queued: window.__nekaApp.game.scene.getScene('Expedition').pendingEdges.has('light'),
+  }));
+  assert.equal(lightInput.queued, true, 'the light input must be queued while the observed idle tick is held');
+  await releaseExpeditionTicks(bladePage);
+  await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().enemy.health === 1,
+    null, { timeout: 5000 });
+  await bladePage.evaluate(() => window.__combatTickObservation?.restore());
   const bladeHit = await bladePage.evaluate(() => window.__nekaFormal.snapshot());
   assert.ok(bladeHit.combatEvents.some(event => event.type === 'enemy_hit' && event.damage === 1));
   await bladePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-counter.png'), fullPage: true });
