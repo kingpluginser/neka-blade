@@ -734,13 +734,15 @@ try {
   const damageRun = await startCombatRun('blade');
   const damagePage = damageRun.combatPage;
   await damagePage.keyboard.down('ArrowRight');
-  await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().enemy.encounterStarted);
+  await holdExpeditionAt(damagePage, () => window.__nekaFormal.snapshot().enemy.encounterStarted);
   await damagePage.keyboard.up('ArrowRight');
-  await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().playerCombat.guard === 1);
-  await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().playerTinted);
+  await holdExpeditionAt(damagePage, () =>
+    window.__nekaFormal.snapshot().combatEvents.some(event => event.type === 'player_hit'));
   const firstHit = await damagePage.evaluate(() => window.__nekaFormal.snapshot());
   const firstDamageEvent = firstHit.combatEvents.find(event => event.type === 'player_hit');
   assert.ok(firstDamageEvent);
+  assert.equal(firstHit.playerCombat.guard, 1);
+  assert.equal(firstHit.playerTinted, true, 'the first hit immediately starts the player flash');
   assert.equal(firstHit.playerCombat.protectedUntil, firstDamageEvent.tick + 45);
   assert.equal(await damagePage.locator('#revives-value').textContent(), '2', 'a nonlethal hit does not spend a revive');
   await damagePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-hit.png'), fullPage: true });
