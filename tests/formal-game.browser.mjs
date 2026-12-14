@@ -219,14 +219,43 @@ try {
   assert.equal(responsivePause.paused, true, 'resizing during pause does not resume combat');
   await page.screenshot({ path: path.join(evidenceDirectory, 't03-pause-responsive-390x844.png'), fullPage: true });
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.waitForFunction(() => {
-    const canvas = document.querySelector('#game canvas').getBoundingClientRect();
-    const game = document.querySelector('#game').getBoundingClientRect();
-    const hud = document.querySelector('#hud-strip').getBoundingClientRect();
-    return Math.abs(canvas.width - game.width) <= 1
-      && Math.abs(canvas.height - game.height) <= 1
-      && Math.abs(hud.y - canvas.bottom) <= 1;
-  });
+  try {
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector('#game canvas').getBoundingClientRect();
+      const game = document.querySelector('#game').getBoundingClientRect();
+      const hud = document.querySelector('#hud-strip').getBoundingClientRect();
+      return Math.abs(canvas.width - game.width) <= 1
+        && Math.abs(canvas.height - game.height) <= 1
+        && Math.abs(hud.y - canvas.bottom) <= 1;
+    });
+  } catch (error) {
+    const layoutAtTimeout = await page.evaluate(() => {
+      const rect = selector => document.querySelector(selector)?.getBoundingClientRect().toJSON() ?? null;
+      const canvas = document.querySelector('#game canvas');
+      const game = window.__nekaApp?.game;
+      const pause = game?.scene.getScene('Pause');
+      return {
+        viewport: { width: innerWidth, height: innerHeight, devicePixelRatio },
+        game: rect('#game'),
+        canvas: canvas ? { rect: canvas.getBoundingClientRect().toJSON(), backing: [canvas.width, canvas.height] } : null,
+        hud: rect('#hud-strip'),
+        scale: game && {
+          width: game.scale.width,
+          height: game.scale.height,
+          baseSize: { width: game.scale.baseSize.width, height: game.scale.baseSize.height },
+          gameSize: { width: game.scale.gameSize.width, height: game.scale.gameSize.height },
+        },
+        pauseOverlay: pause?.overlay && {
+          x: pause.overlay.x,
+          y: pause.overlay.y,
+          width: pause.overlay.width,
+          height: pause.overlay.height,
+        },
+      };
+    });
+    error.message += `\nLayout at desktop-resize timeout:\n${JSON.stringify(layoutAtTimeout, null, 2)}`;
+    throw error;
+  }
   await page.evaluate(() => { window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('focus')); });
   assert.equal(await page.evaluate(() => window.__nekaFormal.snapshot().paused), true, 'focus return must not resume a manual pause');
   await page.waitForTimeout(120);
