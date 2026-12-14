@@ -16,8 +16,32 @@ export async function approachCampNpc(page, id) {
     const key = target > current.player.x ? 'ArrowRight' : 'ArrowLeft';
     await page.keyboard.down(key);
     try {
-      await page.waitForFunction(npcId => window.__nekaFormal.snapshot().nearbyCampNpc === npcId,
-        id, { timeout: 8000 });
+      try {
+        await page.waitForFunction(npcId => window.__nekaFormal.snapshot().nearbyCampNpc === npcId,
+          id, { timeout: 8000 });
+      } catch (error) {
+        const movementAtTimeout = await page.evaluate(npcId => {
+          const snapshot = window.__nekaFormal.snapshot();
+          const camp = window.__nekaApp.game.scene.getScene('Camp');
+          return {
+            requestedNpc: npcId,
+            playerX: snapshot.player.x,
+            targetNpcX: snapshot.campNpcPositions?.[npcId],
+            nearbyCampNpc: snapshot.nearbyCampNpc,
+            simulationTicks: snapshot.simulationTicks,
+            scene: snapshot.scene,
+            activeCampService: snapshot.activeCampService,
+            keyboardKeyDown: {
+              left: camp.cursors.left.isDown || camp.leftKey.isDown,
+              right: camp.cursors.right.isDown || camp.rightKey.isDown,
+            },
+          };
+        }, id);
+        throw new Error(
+          `${error.message}\nCamp NPC approach at timeout:\n${JSON.stringify(movementAtTimeout, null, 2)}`,
+          { cause: error },
+        );
+      }
     } finally {
       await page.keyboard.up(key);
     }
