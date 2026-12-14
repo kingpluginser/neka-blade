@@ -62,6 +62,43 @@ async function observeCombat(page, expected, key) {
   return page.evaluate(() => window.__combatObservation.match);
 }
 
+async function holdExpeditionAt(page, predicate) {
+  await page.evaluate(source => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    let observation = window.__combatTickObservation;
+    if (!observation) {
+      const tick = scene.tick;
+      observation = window.__combatTickObservation = { held: false, target: () => true };
+      scene.tick = function (...args) {
+        if (observation.held) return;
+        const result = tick.apply(this, args);
+        if (observation.target()) observation.held = true;
+        return result;
+      };
+      observation.restore = () => { scene.tick = tick; delete window.__combatTickObservation; };
+    }
+    observation.target = new Function('return (' + source + ')();');
+    observation.held = Boolean(observation.target());
+  }, predicate.toString());
+  await page.waitForFunction(() => window.__combatTickObservation.held, null, { timeout: 15000 });
+}
+
+async function advanceExpeditionUntil(page, predicate, setup) {
+  await page.evaluate(({ source, setup }) => {
+    const observation = window.__combatTickObservation;
+    const target = new Function('setup', 'return (' + source + ')(setup);');
+    observation.target = () => target(setup);
+    observation.held = false;
+  }, { source: predicate.toString(), setup });
+  await page.waitForFunction(() => window.__combatTickObservation.held, null, { timeout: 15000 });
+}
+
+async function releaseExpeditionTicks(page) {
+  await page.evaluate(() => {
+    if (window.__combatTickObservation) window.__combatTickObservation.held = false;
+  });
+}
+
 let server;
 let browser;
 try {
@@ -419,23 +456,33 @@ try {
   await bladePage.keyboard.down('ArrowRight');
   await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().enemy.encounterStarted);
   await bladePage.keyboard.up('ArrowRight');
-  await bladePage.waitForFunction(() => {
-    const enemy = window.__nekaFormal.snapshot().enemy;
-    return enemy.phase === 'telegraph' && enemy.phaseTick >= 12 && enemy.phaseTick <= 21;
-  });
-  const parrySetupX = await bladePage.evaluate(() => window.__nekaFormal.snapshot().player.x);
-  await bladePage.keyboard.down('ArrowRight');
-  await bladePage.waitForFunction(x => {
+  await holdExpeditionAt(bladePage, () => {
     const state = window.__nekaFormal.snapshot();
-    return state.player.x >= x + 5 && state.enemy.phase === 'telegraph' && state.enemy.phaseTick < 21;
-  }, parrySetupX);
+    return state.enemy.phase === 'telegraph' && state.enemy.phaseTick === 17 && state.combat.kind === 'idle';
+  });
+  const parrySetup = await bladePage.evaluate(() => ({ playerX: window.__nekaFormal.snapshot().player.x }));
+  await bladePage.keyboard.down('ArrowRight');
+  await advanceExpeditionUntil(bladePage, setup => {
+    const state = window.__nekaFormal.snapshot();
+    return state.player.x > setup.playerX
+      && Math.abs(state.enemy.x - state.player.x) <= 1.5 * 32 + 6
+      && state.enemy.phase === 'telegraph'
+      && state.enemy.phaseTick < 21;
+  }, parrySetup);
   await bladePage.keyboard.up('ArrowRight');
   await bladePage.keyboard.press('q');
+  const parryInput = await bladePage.evaluate(() => ({
+    tick: window.__nekaFormal.snapshot().simulationTicks,
+    queued: window.__nekaApp.game.scene.getScene('Expedition').pendingEdges.has('parry'),
+  }));
+  assert.equal(parryInput.queued, true, 'the parry input must be queued while the observed telegraph tick is held');
+  await releaseExpeditionTicks(bladePage);
   await bladePage.waitForFunction(() => {
     const state = window.__nekaFormal.snapshot();
     return state.combatEvents.some(event => ['parry', 'player_hit'].includes(event.type))
       || ['recovery', 'staggered'].includes(state.enemy.phase);
   }, null, { timeout: 5000 });
+  await bladePage.evaluate(() => window.__combatTickObservation?.restore());
   const parrySnapshot = await bladePage.evaluate(() => window.__nekaFormal.snapshot());
   assert.ok(parrySnapshot.combatEvents.some(event => event.type === 'parry'),
     'the pursuer telegraph should be parried inside the front arc: ' + JSON.stringify({ enemy: parrySnapshot.enemy, player: parrySnapshot.player, combat: parrySnapshot.combat, playerCombat: parrySnapshot.playerCombat, events: parrySnapshot.combatEvents }));
