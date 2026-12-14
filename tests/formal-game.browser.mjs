@@ -455,17 +455,26 @@ try {
   const bladeRun = await startCombatRun('blade');
   const bladePage = bladeRun.combatPage;
   await bladePage.keyboard.down('ArrowRight');
-  await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().enemy.encounterStarted);
+  await holdExpeditionAt(bladePage, () => window.__nekaFormal.snapshot().enemy.encounterStarted);
   await bladePage.keyboard.up('ArrowRight');
   await holdExpeditionAt(bladePage, () => {
     const state = window.__nekaFormal.snapshot();
     return state.enemy.phase === 'telegraph' && state.enemy.phaseTick === 17 && state.combat.kind === 'idle';
   });
-  const parrySetup = await bladePage.evaluate(() => ({ playerX: window.__nekaFormal.snapshot().player.x }));
+  const parrySetup = await bladePage.evaluate(() => {
+    const state = window.__nekaFormal.snapshot();
+    return { playerX: state.player.x, enemyX: state.enemy.x, enemyDirection: state.enemy.direction, playerFacing: state.player.facing };
+  });
+  assert.ok(parrySetup.playerX < parrySetup.enemyX, 'the player must remain on the telegraphed attack side');
+  assert.equal(parrySetup.playerFacing, 1, 'the player must face the pursuer before parrying');
+  assert.equal(parrySetup.enemyDirection, -1, 'the pursuer telegraph must be directed toward the player');
   await bladePage.keyboard.down('ArrowRight');
   await advanceExpeditionUntil(bladePage, setup => {
     const state = window.__nekaFormal.snapshot();
     return state.player.x > setup.playerX
+      && state.player.x < state.enemy.x
+      && state.player.facing === 1
+      && state.enemy.direction === -1
       && Math.abs(state.enemy.x - state.player.x) <= 1.5 * 32 + 6
       && state.enemy.phase === 'telegraph'
       && state.enemy.phaseTick < 21;
