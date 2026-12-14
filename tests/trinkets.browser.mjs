@@ -81,6 +81,11 @@ async function open(browser, url, save) {
   report.environment ??= await page.evaluate(() => ({ browser: navigator.userAgent, phaser: Phaser.VERSION, width: innerWidth, height: innerHeight }));
   return page;
 }
+async function closePage(page) {
+  const context = page.context();
+  contexts.delete(context);
+  await context.close();
+}
 async function reload(page) {
   await page.reload();
   await wait(page, () => window.__nekaFormal?.ready === true && window.__nekaFormal.snapshot().scene !== 'Boot');
@@ -137,6 +142,7 @@ async function run(browser, url) {
   await reload(fresh);
   assert.equal(await bytes(fresh), freshBytes, 'old v1 profile must not be rewritten by rendering or reload');
   report.scenarios.push('old-v1 render/reload preserve bytes; recipe and unowned equipment gates do not become global save errors');
+  await closePage(fresh);
 
   const earned = victory('buckle-ui-first-win', createInitialSave(), true);
   const scarce = ok(craftStartingBow(earned));
@@ -146,6 +152,7 @@ async function run(browser, url) {
   await rejectUnchanged(poor, 'craftTrinket', 'insufficient_materials');
   await shot(poor, '02-known-recipe-short-inventory');
   report.scenarios.push('known recipe with legitimately spent bow materials shows exact cost/current inventory and rejects crafting without a debit');
+  await closePage(poor);
 
   const sufficient = victory('buckle-ui-second-win', earned);
   assert.deepEqual(sufficient.profile.materials, { ironScrap: 24, forestCrystal: 6, brokenTabletCore: 2 });
