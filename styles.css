@@ -197,7 +197,7 @@ button:focus-visible, input:focus-visible + span { outline: 2px solid var(--focu
 
 /* Formal game shell and UI visual system. */
 :root {
-  --hud-height: clamp(120px, 16.667dvh, 144px);
+  --hud-height: calc(clamp(120px, 16.667dvh, 144px) + 2px);
   --pixel-edge: var(--edge);
 }
 
