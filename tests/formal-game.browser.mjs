@@ -55,32 +55,67 @@ async function installCombatObservation(page) {
     const scene = window.__nekaApp.game.scene.getScene('Expedition');
     const tick = scene.tick;
     const advance = scene.clock.advance;
+    const compactContacts = () => scene.contactEffects.map(effect => ({
+      kind: effect.kind,
+      tick: effect.tick,
+      x: effect.x,
+      y: effect.y,
+      sourceSide: effect.sourceSide,
+    }));
     const observation = window.__combatObservation = { held: false, target: null, match: null, samples: [], input: null };
+    const capture = (combat, event = null) => ({
+      tick: scene.metrics.simulationTicks,
+      ...combat,
+      event,
+      snapshot: window.__nekaFormal.snapshot(),
+      playerTintUntil: scene.playerTintUntil,
+      playerHitDirection: scene.playerHitDirection,
+      contactEffects: compactContacts(),
+    });
+
     // Polling once per render can miss a whole active window. Observe real ticks,
     // then hold the matched tick for screenshots and the next keyboard input.
     scene.tick = function (...args) {
       if (observation.held) return;
+
       const result = tick.apply(this, args);
       const combat = { ...this.lastAction };
       const snapshot = window.__nekaFormal.snapshot();
-      observation.samples.push({ tick: this.metrics.simulationTicks, ...combat,
-        events: snapshot.combatEvents.slice(-4) });
+      observation.samples.push({
+        tick: this.metrics.simulationTicks,
+        ...combat,
+        playerTintUntil: this.playerTintUntil,
+        playerHitDirection: this.playerHitDirection,
+        contactEffects: compactContacts(),
+        events: snapshot.combatEvents.slice(-4),
+      });
+
       // Keep the triggering action as well as the latest ticks if a wait fails.
       if (observation.samples.length > 300) observation.samples.splice(150, 1);
+
       const target = observation.target;
-      const actionMatch = target && target.kind === combat.kind
+      const actionMatch = target
+        && target.kind === combat.kind
         && (!target.flag || combat[target.flag] === true)
         && (target.minFrame === undefined || combat.frame >= target.minFrame);
       const eventMatch = target?.eventType && snapshot.combatEvents.find(event => event.type === target.eventType
+        && event.tick > (target.afterTick ?? -Infinity)
         && Object.entries(target.eventFields ?? {}).every(([key, value]) => event[key] === value));
-      if (actionMatch || eventMatch) {
-        observation.match = { tick: this.metrics.simulationTicks, ...combat, event: eventMatch ?? null };
+      const tickMatch = target?.minTick !== undefined
+        && this.metrics.simulationTicks >= target.minTick
+        && (!target.playerTintCleared || this.playerTintUntil === 0);
+
+      if (actionMatch || eventMatch || tickMatch) {
+        observation.match = capture(combat, eventMatch ?? null);
         observation.held = true;
       }
       return result;
     };
+
     // Exercise the maximum catch-up batch that reproduces the missed active window.
-    scene.clock.advance = function (_delta, step) { return advance.call(this, this.stepMilliseconds * this.maxCatchUpSteps, step); };
+    scene.clock.advance = function (_delta, step) {
+      return advance.call(this, this.stepMilliseconds * this.maxCatchUpSteps, step);
+    };
     observation.restore = () => { scene.tick = tick; scene.clock.advance = advance; };
   });
 }
@@ -805,55 +840,83 @@ try {
 
   const damageRun = await startCombatRun('blade');
   const damagePage = damageRun.combatPage;
-  await damagePage.keyboard.down('ArrowRight');
-  await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().enemy.encounterStarted);
-  await damagePage.keyboard.up('ArrowRight');
-  await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().playerCombat.guard === 1);
-  await damagePage.waitForFunction(() => {
-    const scene = window.__nekaApp.game.scene.getScene('Expedition');
-    return scene.playerTintUntil > scene.metrics.simulationTicks;
-  });
-  const firstHitObservation = await damagePage.evaluate(() => {
-    const snapshot = window.__nekaFormal.snapshot();
-    const firstDamageEvent = snapshot.combatEvents.find(event => event.type === 'player_hit');
-    const scene = window.__nekaApp.game.scene.getScene('Expedition');
-    const effect = firstDamageEvent && scene.contactEffects.findLast(candidate =>
-      candidate.kind === 'player_hit' && candidate.tick === firstDamageEvent.tick);
-    return {
-      snapshot,
-      firstDamageEvent,
-      firstPlayerContact: effect ? { ...effect } : null,
-      contactObservationAge: firstDamageEvent ? snapshot.simulationTicks - firstDamageEvent.tick : null,
-      playerTintUntil: scene.playerTintUntil,
-    };
-  });
-  const firstHit = firstHitObservation.snapshot;
-  const firstDamageEvent = firstHitObservation.firstDamageEvent;
-  assert.ok(firstDamageEvent);
-  assert.equal(firstHit.playerCombat.lastDamageTick, firstDamageEvent.tick,
-    'the player damage state and hit event share the resolver tick');
-  const firstPlayerContact = firstHitObservation.firstPlayerContact;
-  if (firstPlayerContact) {
-    assert.equal(firstPlayerContact.tick, firstDamageEvent.tick,
-      'a natural player hit contact effect starts on the resolver tick');
-    assert.notEqual(firstPlayerContact.sourceSide, 0, 'a natural player hit must preserve a readable approach side');
-    assert.ok(Number.isFinite(firstPlayerContact.x) && Number.isFinite(firstPlayerContact.y));
-  } else {
-    assert.ok(firstHitObservation.contactObservationAge >= 12,
-      'a missing contact effect is accepted only after its 12-tick display window has expired');
+  let damageObservationInstalled = false;
+  let firstHitObservation;
+  let firstHit;
+  let firstDamageEvent;
+  let firstPlayerContact;
+  let firstTintUntil;
+  try {
+    await installCombatObservation(damagePage);
+    damageObservationInstalled = true;
+    const hitBaselineTick = await damagePage.evaluate(() => {
+      const scene = window.__nekaApp.game.scene.getScene('Expedition');
+      window.__combatObservation.target = {
+        eventType: 'player_hit',
+        afterTick: scene.metrics.simulationTicks,
+      };
+      window.__combatObservation.match = null;
+      window.__combatObservation.held = false;
+      return scene.metrics.simulationTicks;
+    });
+    await damagePage.keyboard.down('ArrowRight');
+    await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().enemy.encounterStarted);
+    await damagePage.keyboard.up('ArrowRight');
+    await damagePage.waitForFunction(() => window.__combatObservation.match !== null, null, { timeout: 5000 }).catch(async error => {
+      const state = await damagePage.evaluate(() => ({
+        snapshot: window.__nekaFormal.snapshot(),
+        target: window.__combatObservation.target,
+        samples: window.__combatObservation.samples.slice(-20),
+      }));
+      throw new Error(error.message + ' | player hit state: ' + JSON.stringify({ hitBaselineTick, ...state }));
+    });
+    firstHitObservation = await damagePage.evaluate(() => window.__combatObservation.match);
+    firstHit = firstHitObservation.snapshot;
+    firstDamageEvent = firstHitObservation.event;
+    assert.ok(firstDamageEvent);
+    assert.equal(firstHit.playerCombat.lastDamageTick, firstDamageEvent.tick,
+      'the player damage state and hit event share the resolver tick');
+    assert.equal(firstHit.playerCombat.guard, 1, 'a natural nonlethal hit removes one guard');
+    assert.notEqual(firstHitObservation.playerHitDirection, 0,
+      'a natural player hit carries a readable recoil direction');
+    firstPlayerContact = firstHitObservation.contactEffects.find(effect => effect.kind === 'player_hit'
+      && effect.tick === firstDamageEvent.tick);
+    if (firstPlayerContact) {
+      assert.equal(firstPlayerContact.tick, firstDamageEvent.tick,
+        'a natural player hit contact effect starts on the resolver tick');
+      assert.notEqual(firstPlayerContact.sourceSide, 0, 'a natural player hit must preserve a readable approach side');
+      assert.ok(Number.isFinite(firstPlayerContact.x) && Number.isFinite(firstPlayerContact.y));
+    } else {
+      assert.fail('the player hit contact effect was not captured on its resolver tick');
+    }
+    assert.equal(firstHit.playerCombat.protectedUntil, firstDamageEvent.tick + 45);
+    assert.equal(await damagePage.locator('#revives-value').textContent(), '2', 'a nonlethal hit does not spend a revive');
+    await damagePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-hit.png'), fullPage: true });
+    assert.equal(firstHitObservation.playerTintUntil, firstDamageEvent.tick + 8,
+      'a natural player hit sets the eight-tick flash deadline');
+    firstTintUntil = firstHitObservation.playerTintUntil;
+    await damagePage.evaluate(tintUntil => {
+      window.__combatObservation.target = { minTick: tintUntil, playerTintCleared: true };
+      window.__combatObservation.match = null;
+      window.__combatObservation.held = false;
+    }, firstTintUntil);
+    await damagePage.waitForFunction(() => window.__combatObservation.match !== null, null, { timeout: 5000 }).catch(async error => {
+      const state = await damagePage.evaluate(() => ({
+        snapshot: window.__nekaFormal.snapshot(),
+        target: window.__combatObservation.target,
+        samples: window.__combatObservation.samples.slice(-20),
+      }));
+      throw new Error(error.message + ' | player tint state: ' + JSON.stringify({ firstTintUntil, ...state }));
+    });
+    const tintCleared = await damagePage.evaluate(() => window.__combatObservation.match);
+    assert.equal(tintCleared.playerTintUntil, 0,
+      'the player hit flash deadline clears after eight simulation ticks');
+  } finally {
+    if (damageObservationInstalled) {
+      await damagePage.evaluate(() => window.__combatObservation.restore()).catch(() => {});
+      damageObservationInstalled = false;
+    }
   }
-  assert.equal(firstHit.playerCombat.protectedUntil, firstDamageEvent.tick + 45);
-  assert.equal(await damagePage.locator('#revives-value').textContent(), '2', 'a nonlethal hit does not spend a revive');
-  await damagePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-hit.png'), fullPage: true });
-  assert.equal(firstHitObservation.playerTintUntil, firstDamageEvent.tick + 8,
-    'a natural player hit sets the eight-tick flash deadline');
-  const firstTintUntil = firstHitObservation.playerTintUntil;
-  await damagePage.waitForFunction(tintUntil => {
-    const scene = window.__nekaApp.game.scene.getScene('Expedition');
-    return scene.metrics.simulationTicks >= tintUntil && scene.playerTintUntil === 0;
-  }, firstTintUntil);
-  assert.equal(await damagePage.evaluate(() => window.__nekaApp.game.scene.getScene('Expedition').playerTintUntil), 0,
-    'the player hit flash deadline clears after eight simulation ticks');
   await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 44, firstDamageEvent.tick);
   const protectionWindow = await damagePage.evaluate(({ firstTick, protectedUntil }) => {
     const snapshot = window.__nekaFormal.snapshot();
