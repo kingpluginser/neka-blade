@@ -50,6 +50,41 @@ async function startServer() {
   throw new Error('Formal app server did not start in time: ' + output);
 }
 
+async function installCombatObservation(page) {
+  await page.evaluate(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    const tick = scene.tick;
+    const advance = scene.clock.advance;
+    const observation = window.__combatObservation = { held: false, target: null, match: null, samples: [], input: null };
+    // Polling once per render can miss a whole active window. Observe real ticks,
+    // then hold the matched tick for screenshots and the next keyboard input.
+    scene.tick = function (...args) {
+      if (observation.held) return;
+      const result = tick.apply(this, args);
+      const combat = { ...this.lastAction };
+      const snapshot = window.__nekaFormal.snapshot();
+      observation.samples.push({ tick: this.metrics.simulationTicks, ...combat,
+        events: snapshot.combatEvents.slice(-4) });
+      // Keep the triggering action as well as the latest ticks if a wait fails.
+      if (observation.samples.length > 300) observation.samples.splice(150, 1);
+      const target = observation.target;
+      const actionMatch = target && target.kind === combat.kind
+        && (!target.flag || combat[target.flag] === true)
+        && (target.minFrame === undefined || combat.frame >= target.minFrame);
+      const eventMatch = target?.eventType && snapshot.combatEvents.find(event => event.type === target.eventType
+        && Object.entries(target.eventFields ?? {}).every(([key, value]) => event[key] === value));
+      if (actionMatch || eventMatch) {
+        observation.match = { tick: this.metrics.simulationTicks, ...combat, event: eventMatch ?? null };
+        observation.held = true;
+      }
+      return result;
+    };
+    // Exercise the maximum catch-up batch that reproduces the missed active window.
+    scene.clock.advance = function (_delta, step) { return advance.call(this, this.stepMilliseconds * this.maxCatchUpSteps, step); };
+    observation.restore = () => { scene.tick = tick; scene.clock.advance = advance; };
+  });
+}
+
 async function observeCombat(page, expected, key) {
   await page.evaluate(target => {
     window.__combatObservation.target = target;
@@ -143,33 +178,7 @@ try {
   const actionStart = await page.evaluate(() => window.__nekaFormal.snapshot());
   assert.equal(actionStart.enemy.encounterStarted, false, 'action timing checks start outside enemy aggro range');
   assert.equal(actionStart.playerCombat.guard, initial.playerCombat.guard);
-  await page.evaluate(() => {
-    const scene = window.__nekaApp.game.scene.getScene('Expedition');
-    const tick = scene.tick;
-    const advance = scene.clock.advance;
-    const observation = window.__combatObservation = { held: false, target: null, match: null, samples: [] };
-    // Polling once per render can miss a whole active window. Observe real ticks,
-    // then hold the matched tick for screenshots and the next keyboard input.
-    scene.tick = function (...args) {
-      if (observation.held) return;
-      const result = tick.apply(this, args);
-      const combat = { ...this.lastAction };
-      observation.samples.push({ tick: this.metrics.simulationTicks, ...combat });
-      // Keep the triggering action as well as the latest ticks if a wait fails.
-      if (observation.samples.length > 300) observation.samples.splice(150, 1);
-      const target = observation.target;
-      if (target && combat.kind === target.kind
-        && (!target.flag || combat[target.flag] === true)
-        && (target.minFrame === undefined || combat.frame >= target.minFrame)) {
-        observation.match = { tick: this.metrics.simulationTicks, ...combat };
-        observation.held = true;
-      }
-      return result;
-    };
-    // Exercise the maximum catch-up batch that reproduces the missed active window.
-    scene.clock.advance = function (_delta, step) { return advance.call(this, this.stepMilliseconds * this.maxCatchUpSteps, step); };
-    observation.restore = () => { scene.tick = tick; scene.clock.advance = advance; };
-  });
+  await installCombatObservation(page);
   let lightAction;
   let dodgeAction;
   let actionSamples;
@@ -454,6 +463,7 @@ try {
   const bladeRun = await startCombatRun('blade');
   const bladePage = bladeRun.combatPage;
   await bladePage.bringToFront();
+  await installCombatObservation(bladePage);
   await bladePage.keyboard.down('ArrowRight');
   await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().enemy.encounterStarted);
   await bladePage.keyboard.up('ArrowRight');
@@ -476,32 +486,63 @@ try {
     'the pursuer telegraph should be parried inside the front arc: ' + JSON.stringify({ enemy: parrySnapshot.enemy, player: parrySnapshot.player, combat: parrySnapshot.combat, playerCombat: parrySnapshot.playerCombat, events: parrySnapshot.combatEvents }));
   assert.equal(parrySnapshot.playerCombat.guard, 2, 'a successful front parry must preserve guard');
   assert.equal(parrySnapshot.enemy.phase, 'staggered', 'a successful parry must interrupt and stagger the pursuer');
-  await bladePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-parry.png'), fullPage: true });
-  await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().combat.kind === 'idle');
-  // Keep J as a real keyboard edge and wait for the resulting hit event instead of
-  // assuming the browser has processed the key before a fixed-step loop begins.
   await bladePage.evaluate(() => {
-    const scene = window.__nekaApp.game.scene.getScene('Expedition');
-    const enemy = scene.enemies.find(item => item.state.enemyId === 'pursuer-a');
-    enemy.state = { ...enemy.state, x: scene.player.body.center.x + 27 };
+    window.__combatObservation.target = { kind: 'idle' };
+    window.__combatObservation.match = null;
+    window.__combatObservation.held = false;
   });
-  await bladePage.keyboard.down('j');
+  await bladePage.waitForFunction(() => window.__combatObservation.match !== null, null, { timeout: 5000 });
+  await bladePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-parry.png'), fullPage: true });
   try {
-    await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().combat.kind === 'light1', null, { timeout: 5000 });
-    await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().combatEvents.some(event =>
-      event.type === 'enemy_hit' && event.enemyId === 'pursuer-a' && event.damage === 1), null, { timeout: 5000 }).catch(async error => {
+    const jInput = await bladePage.evaluate(() => {
+      const scene = window.__nekaApp.game.scene.getScene('Expedition');
+      const enemy = scene.enemies.find(item => item.state.enemyId === 'pursuer-a');
+      enemy.state = { ...enemy.state, x: scene.player.body.center.x + 27 };
+      window.__combatObservation.target = { kind: 'light1', flag: 'active' };
+      window.__combatObservation.match = null;
+      window.__combatObservation.inputTick = scene.metrics.simulationTicks;
+      return { tick: scene.metrics.simulationTicks, grounded: scene.player.body.blocked.down || scene.player.body.touching.down,
+        phase: scene.flowPhase, pendingEdges: [...scene.pendingEdges] };
+    });
+    assert.equal(jInput.grounded, true, 'the counterattack starts while the player is grounded');
+    assert.equal(jInput.phase, 'combat');
+    await bladePage.keyboard.press('j');
+    const jReceipt = await bladePage.evaluate(before => {
+      const scene = window.__nekaApp.game.scene.getScene('Expedition');
+      return { beforeTick: before, deliveredTick: scene.metrics.simulationTicks, received: scene.pendingEdges.has('light') };
+    }, jInput.tick);
+    assert.equal(jReceipt.deliveredTick, jInput.tick, 'real J input reaches the held simulation tick');
+    assert.equal(jReceipt.received, true, 'real J input reaches the game queue');
+    await bladePage.evaluate(receipt => { window.__combatObservation.input = receipt; }, jReceipt);
+    await bladePage.evaluate(() => { window.__combatObservation.held = false; });
+    await bladePage.waitForFunction(() => window.__combatObservation.match !== null, null, { timeout: 5000 }).catch(async error => {
+      const state = await bladePage.evaluate(() => ({ snapshot: window.__nekaFormal.snapshot(),
+        samples: window.__combatObservation.samples.slice(-20), input: window.__combatObservation.input }));
+      throw new Error(error.message + ' | blade action state: ' + JSON.stringify(state));
+    });
+    const lightAction = await bladePage.evaluate(() => window.__combatObservation.match);
+    assert.equal(lightAction.kind, 'light1');
+    assert.equal(lightAction.active, true);
+    await bladePage.evaluate(actionId => {
+      window.__combatObservation.target = {
+        eventType: 'enemy_hit',
+        eventFields: { enemyId: 'pursuer-a', damage: 1, attackId: 'player-action:' + actionId },
+      };
+      window.__combatObservation.match = null;
+      window.__combatObservation.held = false;
+    }, lightAction.id);
+    await bladePage.waitForFunction(() => window.__combatObservation.match !== null, null, { timeout: 5000 }).catch(async error => {
       const state = await bladePage.evaluate(() => {
         const scene = window.__nekaApp.game.scene.getScene('Expedition');
-        const snapshot = window.__nekaFormal.snapshot();
         const enemy = scene.enemies.find(item => item.state.enemyId === 'pursuer-a');
-        return { snapshot, action: scene.lastAction, segment: scene.playerBladeSegment, enemy: enemy?.state };
+        return { snapshot: window.__nekaFormal.snapshot(), action: scene.lastAction,
+          segment: scene.playerBladeSegment, enemy: enemy?.state, samples: window.__combatObservation.samples.slice(-20) };
       });
       throw new Error(error.message + ' | blade hit state: ' + JSON.stringify(state));
     });
   } finally {
-    await bladePage.keyboard.up('j');
+    await bladePage.evaluate(() => window.__combatObservation.restore());
   }
-  await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().enemy.health === 1, null, { timeout: 5000 });
   const bladeHit = await bladePage.evaluate(() => {
     const snapshot = window.__nekaFormal.snapshot();
     const scene = window.__nekaApp.game.scene.getScene('Expedition');
