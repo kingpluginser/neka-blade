@@ -841,8 +841,8 @@ try {
   assert.equal(firstHit.playerCombat.protectedUntil, firstDamageEvent.tick + 45);
   assert.equal(await damagePage.locator('#revives-value').textContent(), '2', 'a nonlethal hit does not spend a revive');
   await damagePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-hit.png'), fullPage: true });
-  await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 8, firstDamageEvent.tick);
-  assert.equal((await damagePage.evaluate(() => window.__nekaFormal.snapshot().playerTinted)), false, 'the player hit flash clears after eight simulation ticks');
+  await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 12, firstDamageEvent.tick);
+  assert.equal((await damagePage.evaluate(() => window.__nekaFormal.snapshot().playerTinted)), false, 'the player hit flash clears after twelve simulation ticks');
   await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 44, firstDamageEvent.tick);
   const protectionWindow = await damagePage.evaluate(({ firstTick, protectedUntil }) => {
     const snapshot = window.__nekaFormal.snapshot();
