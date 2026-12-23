@@ -809,7 +809,10 @@ try {
   await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().enemy.encounterStarted);
   await damagePage.keyboard.up('ArrowRight');
   await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().playerCombat.guard === 1);
-  await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().playerTinted);
+  await damagePage.waitForFunction(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    return scene.playerTintUntil > scene.metrics.simulationTicks;
+  });
   const firstHitObservation = await damagePage.evaluate(() => {
     const snapshot = window.__nekaFormal.snapshot();
     const firstDamageEvent = snapshot.combatEvents.find(event => event.type === 'player_hit');
@@ -821,6 +824,7 @@ try {
       firstDamageEvent,
       firstPlayerContact: effect ? { ...effect } : null,
       contactObservationAge: firstDamageEvent ? snapshot.simulationTicks - firstDamageEvent.tick : null,
+      playerTintUntil: scene.playerTintUntil,
     };
   });
   const firstHit = firstHitObservation.snapshot;
@@ -841,8 +845,15 @@ try {
   assert.equal(firstHit.playerCombat.protectedUntil, firstDamageEvent.tick + 45);
   assert.equal(await damagePage.locator('#revives-value').textContent(), '2', 'a nonlethal hit does not spend a revive');
   await damagePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-hit.png'), fullPage: true });
-  await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 12, firstDamageEvent.tick);
-  assert.equal((await damagePage.evaluate(() => window.__nekaFormal.snapshot().playerTinted)), false, 'the player hit flash clears after twelve simulation ticks');
+  assert.equal(firstHitObservation.playerTintUntil, firstDamageEvent.tick + 8,
+    'a natural player hit sets the eight-tick flash deadline');
+  const firstTintUntil = firstHitObservation.playerTintUntil;
+  await damagePage.waitForFunction(tintUntil => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    return scene.metrics.simulationTicks >= tintUntil && scene.playerTintUntil === 0;
+  }, firstTintUntil);
+  assert.equal(await damagePage.evaluate(() => window.__nekaApp.game.scene.getScene('Expedition').playerTintUntil), 0,
+    'the player hit flash deadline clears after eight simulation ticks');
   await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 44, firstDamageEvent.tick);
   const protectionWindow = await damagePage.evaluate(({ firstTick, protectedUntil }) => {
     const snapshot = window.__nekaFormal.snapshot();
