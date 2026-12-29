@@ -19,3 +19,4 @@
 - [x] 对齐 formal-game 受击闪光验收与正式 8 tick tint deadline、12 tick 接触特效生命周期，避免混淆渲染状态与接触效果窗口。
 - [x] 修复 formal-game 受击短窗口竞态：逐 simulation tick 捕获 player_hit、tint deadline、接触反馈和 deadline 清零状态。
 - [x] 上传地图编辑器目录：将 map/mapeditor 的编辑器页面、引擎、组件资源、验证脚本与地图修改建议文档加入仓库，不改动其他文件。
+- [x] 修复远征倒地后复起耗尽卡死：重置场景死亡状态，避免倒地时失焦暂停，并在最终死亡结算成功后立即回营；补充单测和浏览器回归。
